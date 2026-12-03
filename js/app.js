@@ -111,19 +111,22 @@
     });
   }
 
-  /* Ilustraciones vectoriales de producto y servicios conectadas a los tokens CSS */
+  /* Ilustraciones vectoriales con detalles botánicos en verde Sage (--color-botanical #829672) */
   function renderArtworkSvg(type) {
     switch (type) {
       case 'perfume':
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
           <circle cx="80" cy="82" r="54" style="fill: var(--color-soft);" opacity="0.72"/>
+          <path d="M108 48 C122 38, 134 44, 128 58 C118 62, 110 56, 108 48 Z" style="fill: var(--color-botanical);"/>
+          <path d="M52 60 C38 50, 30 58, 38 70 C46 72, 50 66, 52 60 Z" style="fill: var(--color-botanical);" opacity="0.88"/>
           <ellipse cx="80" cy="132" rx="38" ry="6" style="fill: var(--color-border-strong);" opacity="0.55"/>
           <rect x="52" y="52" width="56" height="74" rx="16" style="fill: var(--color-secondary);"/>
           <rect x="67" y="32" width="26" height="20" rx="4" style="fill: var(--color-primary);"/>
+          <rect x="65" y="49" width="30" height="4" rx="2" style="fill: var(--color-botanical);"/>
           <rect x="73" y="24" width="14" height="9" rx="2" style="fill: var(--color-accent);"/>
           <rect x="61" y="70" width="38" height="36" rx="4" style="fill: var(--color-canvas);"/>
-          <line x1="69" y1="84" x2="91" y2="84" style="stroke: var(--color-primary);" stroke-width="2"/>
-          <line x1="73" y1="92" x2="87" y2="92" style="stroke: var(--color-secondary);" stroke-width="1.5"/>
+          <circle cx="80" cy="82" r="4" style="fill: var(--color-botanical);"/>
+          <line x1="69" y1="93" x2="91" y2="93" style="stroke: var(--color-primary);" stroke-width="1.8"/>
         </svg>`;
       case 'candle':
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
@@ -132,15 +135,18 @@
           <path d="M50 62 H110 L104 126 Q80 132 56 126 Z" style="fill: var(--color-primary);"/>
           <ellipse cx="80" cy="62" rx="30" ry="7" style="fill: var(--color-soft);"/>
           <path d="M80 40 C85 48, 84 55, 80 58 C76 55, 75 48, 80 40 Z" style="fill: var(--color-secondary);"/>
-          <rect x="63" y="82" width="34" height="24" rx="3" style="fill: var(--color-canvas);"/>
+          <rect x="63" y="80" width="34" height="28" rx="3" style="fill: var(--color-canvas);"/>
+          <path d="M74 98 C74 88, 84 86, 86 92 C82 98, 77 99, 74 98 Z" style="fill: var(--color-botanical);"/>
         </svg>`;
       case 'serum':
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
           <circle cx="80" cy="84" r="50" style="fill: var(--color-soft);" opacity="0.8"/>
+          <path d="M97 66 C114 56, 124 64, 116 78 C107 81, 100 74, 97 66 Z" style="fill: var(--color-botanical);"/>
           <rect x="63" y="58" width="34" height="70" rx="12" style="fill: var(--color-primary);"/>
-          <rect x="70" y="42" width="20" height="17" rx="3" style="fill: var(--color-accent);"/>
+          <rect x="70" y="42" width="20" height="17" rx="3" style="fill: var(--color-botanical);"/>
           <path d="M75 42 V28 A5 5 0 0 1 85 28 V42" style="fill: var(--color-ink);"/>
           <rect x="68" y="76" width="24" height="34" rx="3" style="fill: var(--color-surface);"/>
+          <circle cx="80" cy="93" r="5" style="fill: var(--color-botanical);"/>
         </svg>`;
       case 'bag':
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
@@ -148,22 +154,27 @@
           <path d="M60 58 V44 A20 20 0 0 1 100 44 V58" fill="none" style="stroke: var(--color-ink);" stroke-width="5.5"/>
           <rect x="38" y="56" width="84" height="66" rx="12" style="fill: var(--color-primary);"/>
           <path d="M38 68 Q80 92 122 68" fill="none" style="stroke: var(--color-accent);" stroke-width="2.5"/>
-          <circle cx="80" cy="82" r="7" style="fill: var(--color-accent);"/>
+          <circle cx="80" cy="82" r="7" style="fill: var(--color-botanical);"/>
+          <path d="M104 56 L114 76 L102 79 Z" style="fill: var(--color-botanical);"/>
         </svg>`;
       case 'diffuser':
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
           <circle cx="80" cy="88" r="48" style="fill: var(--color-soft);" opacity="0.7"/>
           <line x1="66" y1="24" x2="78" y2="70" style="stroke: var(--color-ink);" stroke-width="2.2"/>
-          <line x1="94" y1="22" x2="82" y2="70" style="stroke: var(--color-ink);" stroke-width="2.2"/>
+          <line x1="94" y1="22" x2="82" y2="70" style="stroke: var(--color-botanical);" stroke-width="2.6"/>
           <line x1="80" y1="18" x2="80" y2="70" style="stroke: var(--color-secondary);" stroke-width="2.2"/>
+          <path d="M90 36 C104 28, 114 34, 106 45 C98 46, 93 41, 90 36 Z" style="fill: var(--color-botanical);"/>
           <path d="M58 76 L68 62 H92 L102 76 L98 128 H62 Z" style="fill: var(--color-secondary);"/>
+          <rect x="68" y="60" width="24" height="5" rx="2" style="fill: var(--color-botanical);"/>
           <rect x="67" y="88" width="26" height="24" rx="3" style="fill: var(--color-canvas);"/>
         </svg>`;
       case 'vase':
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
           <circle cx="80" cy="82" r="52" style="fill: var(--color-soft);" opacity="0.6"/>
-          <path d="M80 28 C88 18, 104 20, 106 32 C94 38, 86 40, 80 38 Z" style="fill: var(--color-secondary);"/>
-          <path d="M80 38 C72 24, 56 26, 56 36 C66 42, 74 42, 80 38 Z" style="fill: var(--color-accent);"/>
+          <path d="M80 48 V18" style="stroke: var(--color-botanical);" stroke-width="2.5"/>
+          <path d="M80 28 C90 16, 108 18, 108 32 C95 38, 86 40, 80 36 Z" style="fill: var(--color-botanical);"/>
+          <path d="M80 38 C70 24, 52 26, 54 38 C65 43, 74 42, 80 38 Z" style="fill: var(--color-botanical);" opacity="0.85"/>
+          <circle cx="80" cy="18" r="5" style="fill: var(--color-accent);"/>
           <path d="M58 128 C50 96, 56 64, 72 48 H88 C104 64, 110 96, 102 128 Z" style="fill: var(--color-primary);"/>
         </svg>`;
       case 'balm':
@@ -172,37 +183,38 @@
           <ellipse cx="80" cy="96" rx="40" ry="22" style="fill: var(--color-primary);"/>
           <ellipse cx="80" cy="82" rx="40" ry="18" style="fill: var(--color-accent);"/>
           <ellipse cx="80" cy="80" rx="28" ry="10" style="fill: var(--color-surface);"/>
+          <circle cx="80" cy="80" r="6" style="fill: var(--color-botanical);"/>
         </svg>`;
       case 'service_refill':
         return `<svg viewBox="0 0 220 150" style="width:185px;height:135px;" aria-hidden="true">
-          <circle cx="110" cy="75" r="62" style="fill: var(--color-soft);" opacity="0.7"/>
+          <circle cx="110" cy="75" r="62" style="fill: var(--color-botanical-soft);"/>
           <path d="M68 72 H122 L117 124 Q95 130 73 124 Z" style="fill: var(--color-primary);"/>
-          <path d="M128 32 L156 48 L142 74 L114 58 Z" style="fill: var(--color-secondary);"/>
-          <path d="M114 58 Q102 68 98 82" fill="none" style="stroke: var(--color-accent);" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="95" cy="98" r="11" style="fill: var(--color-accent);"/>
+          <path d="M128 32 L156 48 L142 74 L114 58 Z" style="fill: var(--color-botanical);"/>
+          <path d="M114 58 Q102 68 98 82" fill="none" style="stroke: var(--color-botanical);" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="95" cy="98" r="11" style="fill: var(--color-botanical);"/>
         </svg>`;
       case 'service_space':
         return `<svg viewBox="0 0 220 150" style="width:185px;height:135px;" aria-hidden="true">
           <circle cx="110" cy="76" r="60" style="fill: var(--color-soft);" opacity="0.65"/>
           <path d="M65 125 V68 A45 45 0 0 1 155 68 V125 Z" style="fill: var(--color-primary);"/>
           <path d="M84 125 V78 A26 26 0 0 1 136 78 V125 Z" style="fill: var(--color-canvas);"/>
-          <circle cx="110" cy="54" r="9" style="fill: var(--color-accent);"/>
-          <path d="M98 102 Q110 82 122 102" fill="none" style="stroke: var(--color-secondary);" stroke-width="3"/>
+          <circle cx="110" cy="54" r="9" style="fill: var(--color-botanical);"/>
+          <path d="M98 108 C98 90, 116 86, 122 98 C114 108, 104 109, 98 108 Z" style="fill: var(--color-botanical);"/>
         </svg>`;
       case 'service_shield':
         return `<svg viewBox="0 0 220 150" style="width:185px;height:135px;" aria-hidden="true">
-          <circle cx="110" cy="75" r="60" style="fill: var(--color-soft);" opacity="0.7"/>
+          <circle cx="110" cy="75" r="60" style="fill: var(--color-botanical-soft);"/>
           <path d="M110 24 L158 42 V78 C158 106 136 124 110 134 C84 124 62 106 62 78 V42 Z" style="fill: var(--color-primary);"/>
-          <path d="M92 78 L105 91 L130 64" fill="none" style="stroke: var(--color-accent);" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M92 78 L105 91 L130 64" fill="none" style="stroke: var(--color-botanical);" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`;
       default:
         return `<svg viewBox="0 0 160 160" class="product-artwork" aria-hidden="true">
           <circle cx="80" cy="82" r="52" style="fill: var(--color-soft);" opacity="0.72"/>
           <rect x="42" y="64" width="76" height="60" rx="8" style="fill: var(--color-primary);"/>
           <rect x="38" y="52" width="84" height="16" rx="5" style="fill: var(--color-secondary);"/>
-          <rect x="74" y="52" width="12" height="72" style="fill: var(--color-accent);"/>
-          <path d="M80 52 C66 34, 54 42, 66 52 Z" style="fill: var(--color-accent);"/>
-          <path d="M80 52 C94 34, 106 42, 94 52 Z" style="fill: var(--color-accent);"/>
+          <rect x="74" y="52" width="12" height="72" style="fill: var(--color-botanical);"/>
+          <path d="M80 52 C66 34, 54 42, 66 52 Z" style="fill: var(--color-botanical);"/>
+          <path d="M80 52 C94 34, 106 42, 94 52 Z" style="fill: var(--color-botanical);"/>
         </svg>`;
     }
   }
@@ -320,7 +332,8 @@
     } else if (p.stock <= 5) {
       badgeHtml = `<span class="badge-a badge-warning product-badge-pos">◷ Últimas ${p.stock} u.</span>`;
     } else if (p.badge) {
-      badgeHtml = `<span class="badge-a badge-brand product-badge-pos">★ ${escapeHtml(p.badge)}</span>`;
+      const isBotanicalTag = /recargable|nuevo|org/i.test(p.badge);
+      badgeHtml = `<span class="badge-a ${isBotanicalTag ? 'badge-botanical' : 'badge-brand'} product-badge-pos">${isBotanicalTag ? '✦' : '★'} ${escapeHtml(p.badge)}</span>`;
     }
 
     return `
@@ -336,9 +349,12 @@
           </div>
         </div>
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--color-muted);margin-bottom:0.18rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.73rem;color:var(--color-muted);margin-bottom:0.18rem;">
             <span>${escapeHtml(p.category)}</span>
-            <span class="font-mono-num">${escapeHtml(p.sku)} · ${p.stock} disp.</span>
+            <span class="font-mono-num" style="display:inline-flex;align-items:center;gap:0.3rem;">
+              ${p.stock > 0 ? '<span class="botanical-dot" aria-hidden="true"></span>' : ''}
+              ${escapeHtml(p.sku)} · ${p.stock} disp.
+            </span>
           </div>
           <div class="product-meta-row">
             <h3 class="product-title">${escapeHtml(p.name)}</h3>
@@ -608,7 +624,7 @@
             <div style="font-weight:700;font-size:0.98rem;">${escapeHtml(srv.title)}</div>
             <div style="font-size:0.82rem;color:var(--color-muted);margin-top:0.2rem;">${escapeHtml(srv.short)}</div>
           </div>
-          <span style="font-size:0.9rem;color:var(--color-primary);padding-top:0.15rem;">${active ? '●' : '→'}</span>
+          <span style="font-size:0.9rem;color:var(--color-botanical);padding-top:0.15rem;">${active ? '●' : '→'}</span>
         </button>
       `;
     }).join('');
@@ -616,7 +632,7 @@
     stageEl.innerHTML = `
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.1rem;">
-          <span class="badge-a badge-brand">★ ${escapeHtml(current.tag)}</span>
+          <span class="badge-a badge-botanical">✦ ${escapeHtml(current.tag)}</span>
           <span class="font-mono-num" style="font-size:0.76rem;color:var(--color-muted);">Servicio ${current.num} / 04</span>
         </div>
 
@@ -986,6 +1002,7 @@
     { key: 'ink', title: 'Tinta Principal (Rotten Cherry)', desc: 'Titulares, textos de lectura, precios y tablas.', compareWith: 'canvas' },
     { key: 'accent', title: 'Acento Luminoso (Milkshake)', desc: 'Píldoras destacadas y botones sobre fondos oscuros.', compareWith: 'primary' },
     { key: 'soft', title: 'Superficie Suave (Strawberry Sorbet)', desc: 'Fondos de chips, etiquetas de marca y banners suaves.', compareWith: 'ink' },
+    { key: 'botanical', title: 'Detalle Botánico (Sage #829672)', desc: 'Hojas e ilustraciones, insignias sustentables, barra de envío y acentos vivos.', compareWith: 'ink' },
     { key: 'canvas', title: 'Lienzo de Página (Snow Blush)', desc: 'Fondo general (60%) de la tienda pública.', compareWith: 'ink' },
     { key: 'surface', title: 'Superficie de Tarjetas y Tablas', desc: 'Tarjetas de catálogo, cabecera, carrito y tabla de inventario.', compareWith: 'ink' }
   ];
@@ -1330,7 +1347,7 @@
 
     document.getElementById('btn-copy-hex-json').addEventListener('click', () => {
       const t = Store.getTheme();
-      const cssSnippet = `:root {\n  --color-primary: ${t.primary};\n  --color-secondary: ${t.secondary};\n  --color-ink: ${t.ink};\n  --color-accent: ${t.accent};\n  --color-soft: ${t.soft};\n  --color-canvas: ${t.canvas};\n  --color-surface: ${t.surface};\n}`;
+      const cssSnippet = `:root {\n  --color-primary: ${t.primary};\n  --color-secondary: ${t.secondary};\n  --color-ink: ${t.ink};\n  --color-accent: ${t.accent};\n  --color-soft: ${t.soft};\n  --color-botanical: ${t.botanical};\n  --color-canvas: ${t.canvas};\n  --color-surface: ${t.surface};\n}`;
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cssSnippet);
       notifyBannerA('Variables CSS copiadas', 'Los códigos HEX actuales están en tu portapapeles.', 'success');
     });

@@ -4,7 +4,7 @@
 
 | Categoría | Variante Elegida | Detalle Técnico |
 | :--- | :--- | :--- |
-| **Paleta Base** | **Ruta 5 · Berry & Milkshake** | `#2F020C` Rotten Cherry · `#420D19` Berry · `#741E31` Strawberry Smoothie · `#F6BAD6` Milkshake · `#F1D3DF` Strawberry Sorbet + Lienzo `#FCF8FA` / `#FFFFFF` |
+| **Paleta Base** | **Ruta 5 · Berry & Milkshake + Detalle Sage** | `#2F020C` Rotten Cherry · `#420D19` Berry · `#741E31` Strawberry Smoothie · `#F6BAD6` Milkshake · `#F1D3DF` Strawberry Sorbet · **`#829672` Sage Botanical** + Lienzo `#FCF8FA` / `#FFFFFF` |
 | **Tipografía** | **Opción A · Editorial Cálida** | `Cormorant Garamond` (Display Storefront) + `Plus Jakarta Sans` (Cuerpo y Admin) + `JetBrains Mono` (Precios/SKUs/HEX) |
 | **Botones** | **Opción B · Cápsula Island** | `border-radius: 9999px` con contenedor circular interior de icono y respuesta táctil `scale(0.98)` |
 | **Navbar** | **Opción A · Editorial Centrada** | Cinta superior de campaña + enlaces izquierda + wordmark central + buscador y bolsa derecha |
