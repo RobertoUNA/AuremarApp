@@ -15,70 +15,72 @@
 </head>
 <body data-view="storefront">
 
-  <!-- BARRA SUPERIOR DE DEMOSTRACIÓN (Conmutador rápido para mostrar al cliente) -->
-  <div class="demo-switcher-bar">
-    <div class="demo-switcher-inner">
-      <div style="display:flex;align-items:center;gap:0.55rem;">
-        <span style="width:0.5rem;height:0.5rem;border-radius:9999px;background:var(--color-accent);display:inline-block;"></span>
-        <span><strong>Maqueta Interactiva Auramar</strong> · Datos e identidad sincronizados en <code>localStorage</code></span>
-      </div>
-      <div class="demo-mode-pills" role="tablist" aria-label="Cambiar vista de la maqueta">
-        <button type="button" class="demo-mode-btn is-active" data-switch-view="storefront">Vista Pública (Tienda)</button>
-        <button type="button" class="demo-mode-btn" data-switch-view="admin" data-subtab="inventory">Panel Admin (Inventario)</button>
-        <button type="button" class="demo-mode-btn" data-switch-view="admin" data-subtab="colors">Colores HEX</button>
-      </div>
-    </div>
-  </div>
+  <!-- DOCK FLOTANTE DISCRETO DE MODO DEMO (No resta altura al Hero 100dvh) -->
+  <nav class="floating-demo-dock" aria-label="Cambiar modo de maqueta">
+    <button type="button" class="demo-mode-btn is-active" data-switch-view="storefront">Tienda Pública</button>
+    <button type="button" class="demo-mode-btn" data-switch-view="admin" data-subtab="inventory">Admin · Inventario</button>
+    <button type="button" class="demo-mode-btn" data-switch-view="admin" data-subtab="colors">Colores HEX</button>
+  </nav>
 
   <!-- ========================================================================
-       VISTA 1: TIENDA PÚBLICA (HEADER A + HERO B + CATÁLOGO A + CARRITO C)
+       VISTA 1: TIENDA PÚBLICA (CADA SECCIÓN OCUPA 100dvh)
        ======================================================================== -->
   <div id="view-storefront">
 
-    <!-- Cinta promocional superior -->
-    <div class="promo-ribbon">
-      Envío sin costo en pedidos superiores a $1,200 MXN · Edición Cápsula Otoño–Invierno disponible
+    <!-- HEADER OPCIÓN A: Oculto en la primera vista del Hero, aparece suavemente al hacer scroll -->
+    <div id="public-header-shell" class="public-header-shell">
+      <div class="promo-ribbon">
+        Envío sin costo en pedidos superiores a $1,200 MXN · Edición Cápsula Otoño–Invierno disponible
+      </div>
+      <header class="site-header">
+        <div class="container header-grid">
+          <nav class="header-nav" aria-label="Navegación tienda">
+            <a href="#catalogo" class="header-link">Catálogo</a>
+            <a href="#servicios" class="header-link">Servicios &amp; Atelier</a>
+            <a href="#contacto" class="header-link">Contacto</a>
+          </nav>
+
+          <a href="#hero" class="brand-wordmark">AURAMAR</a>
+
+          <div class="header-actions">
+            <button type="button" id="header-search-btn" class="btn-pill" aria-label="Buscar en el catálogo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+              <span>Buscar</span>
+            </button>
+
+            <button type="button" data-open-cart class="btn-pill btn-pill-soft" aria-label="Abrir bolsa de compras">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 7h12l1 13H5L6 7z"></path>
+                <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+              </svg>
+              <span>Bolsa (<span class="font-mono-num" data-cart-count>0</span>)</span>
+            </button>
+          </div>
+        </div>
+      </header>
     </div>
 
-    <!-- Header Opción A: Editorial Centrada -->
-    <header class="site-header">
-      <div class="container header-grid">
-        <nav class="header-nav" aria-label="Navegación tienda">
-          <a href="#catalogo" class="header-link">Catálogo</a>
-          <a href="#esencia" class="header-link">Nuestro Taller</a>
-          <a href="#catalogo" class="header-link" onclick="document.getElementById('catalog-sort-select').value='price-asc';document.getElementById('catalog-sort-select').dispatchEvent(new Event('change'));">Regalos</a>
-        </nav>
+    <!-- SECCIÓN 1 (100dvh): HERO INMERSIVO OPCIÓN B SIN HEADER SUPERIOR -->
+    <section id="hero" class="fullscreen-section hero-drenched">
+      <!-- Centinela para ocultar el Header mientras el usuario está en la primera vista del Hero -->
+      <div id="hero-scroll-sentinel" style="position:absolute;top:0;left:0;right:0;height:68%;pointer-events:none;" aria-hidden="true"></div>
 
-        <a href="#" class="brand-wordmark">AURAMAR</a>
-
-        <div class="header-actions">
-          <button type="button" id="header-search-btn" class="btn-pill" aria-label="Ir al buscador del catálogo">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="M20 20l-3.5-3.5"></path>
-            </svg>
-            <span style="display:none;" class="sm-show">Buscar</span>
-          </button>
-
-          <button type="button" id="open-cart-btn" class="btn-pill btn-pill-soft" aria-label="Abrir bolsa de compras">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M6 7h12l1 13H5L6 7z"></path>
-              <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
-            </svg>
-            <span>Bolsa (<span class="font-mono-num" data-cart-count>0</span>)</span>
-          </button>
-        </div>
+      <div class="container hero-ambient-mark">
+        <span>AURAMAR · ESTUDIO BOTÁNICO</span>
+        <button type="button" data-open-cart class="btn-pill btn-pill-on-dark" style="padding:0.35rem 0.85rem;letter-spacing:0.02em;text-transform:none;">
+          Bolsa (<span class="font-mono-num" data-cart-count>0</span>)
+        </button>
       </div>
-    </header>
 
-    <!-- Hero Opción B: Inmersivo Color-Drenched + Botones Opción B (Island) -->
-    <section class="hero-drenched">
       <div class="container hero-layout">
         <div>
           <span class="hero-kicker">★ Colección Artesanal · Stock en Tiempo Real</span>
           <h1 class="hero-title">Objetos sensoriales creados para habitar la calma.</h1>
           <p class="hero-subtitle">
-            Aromas botánicos, cerámica esmaltada a mano y piezas de piel trabajadas en series cortas. Cada artículo del catálogo refleja nuestra disponibilidad real en taller.
+            Aromas botánicos, cerámica esmaltada a mano y piezas de piel trabajadas en series cortas. Cada pieza refleja nuestra disponibilidad viva en taller.
           </p>
           <div class="hero-cta-row">
             <a href="#catalogo" class="btn-island btn-accent">
@@ -89,91 +91,183 @@
                 </svg>
               </span>
             </a>
-            <a href="#esencia" class="btn-pill btn-pill-on-dark">Conocer el proceso</a>
+            <a href="#servicios" class="btn-pill btn-pill-on-dark">Servicios de Atelier</a>
           </div>
         </div>
 
-        <div class="hero-showcase-card" id="hero-featured-slot">
-          <!-- Renderizado dinámicamente por app.js con el producto estrella -->
-        </div>
+        <div class="hero-showcase-card" id="hero-featured-slot"></div>
+      </div>
+
+      <div class="container" style="text-align:center;">
+        <a href="#catalogo" class="hero-scroll-cue">
+          <span>Desliza para abrir la navegación y el catálogo</span>
+          <span aria-hidden="true">↓</span>
+        </a>
       </div>
     </section>
 
-    <!-- Catálogo Público: Product Card Opción A + Inputs Opción A + Badges Opción A -->
-    <main id="catalogo" class="catalog-section">
-      <div class="container">
+    <!-- SECCIÓN 2 (100dvh): CATÁLOGO CON CARRUSEL DESLIZABLE Y PAGINACIÓN -->
+    <main id="catalogo" class="fullscreen-section catalog-section">
+      <div class="container" style="width:100%;">
         <div class="section-header">
           <div>
             <span class="badge-a badge-brand">Catálogo en vivo</span>
-            <h2 class="font-display" style="font-size:clamp(1.85rem,3vw,2.5rem);margin:0.55rem 0 0;">Selección de Temporada</h2>
+            <h2 class="font-display" style="font-size:clamp(1.9rem,3vw,2.6rem);margin:0.45rem 0 0;">Selección de Temporada</h2>
           </div>
-          <span id="catalog-count-label" class="font-mono-num" style="font-size:0.84rem;color:var(--color-muted);">8 piezas disponibles</span>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.85rem;">
+            <span id="catalog-count-label" class="font-mono-num" style="font-size:0.8rem;color:var(--color-muted);"></span>
+            <div class="view-mode-toggle" role="group" aria-label="Modo de visualización del catálogo">
+              <button type="button" class="view-mode-btn is-active" data-catalog-mode="carousel">Carrusel</button>
+              <button type="button" class="view-mode-btn" data-catalog-mode="grid">Cuadrícula</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Barra de filtros y búsqueda (Inputs Opción A) -->
+        <!-- Filtros y Búsqueda (Inputs Opción A) -->
         <div class="catalog-controls">
           <div class="category-chips" id="catalog-category-chips"></div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;width:100%;max-width:460px;">
-            <div style="flex:1;min-width:200px;">
-              <input type="search" id="catalog-search-input" class="input-precise" placeholder="Buscar por aroma, pieza o SKU..." aria-label="Buscar en catálogo" />
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;width:100%;max-width:450px;">
+            <div style="flex:1;min-width:190px;">
+              <input type="search" id="catalog-search-input" class="input-precise" placeholder="Buscar por aroma, pieza, etiqueta o SKU..." aria-label="Buscar en catálogo" />
             </div>
             <div style="width:170px;">
               <select id="catalog-sort-select" class="select-precise" aria-label="Ordenar productos">
                 <option value="featured">Orden: Destacados</option>
-                <option value="price-asc">Precio: Menor a mayor</option>
-                <option value="price-desc">Precio: Mayor a menor</option>
+                <option value="price-asc">Menor a mayor</option>
+                <option value="price-desc">Mayor a menor</option>
               </select>
             </div>
           </div>
         </div>
 
-        <!-- Grilla Galería Limpia (Opción A) -->
-        <div id="catalog-product-grid" class="product-grid"></div>
+        <!-- Escenario Dinámico: Carrusel Horizontal o Cuadrícula Paginada -->
+        <div id="catalog-stage-container"></div>
+
+        <!-- Barra de Paginación Numerada + Controles Anterior/Siguiente -->
+        <div id="catalog-pagination-bar" class="catalog-pagination-bar"></div>
       </div>
     </main>
 
-    <!-- Bloque editorial de marca -->
-    <section id="esencia" style="border-top:1px solid var(--color-border);background:var(--color-surface);padding:4rem 0;">
-      <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;">
-        <div>
-          <span class="badge-a badge-brand">01 · Series Cortas</span>
-          <h3 class="font-display" style="font-size:1.45rem;margin:0.65rem 0 0.4rem;">Producción honesta en pequeños lotes</h3>
-          <p style="font-size:0.86rem;color:var(--color-muted);margin:0;">Formulaciones limpias y horneados numerados para garantizar frescura y trazabilidad en cada envío.</p>
-        </div>
-        <div>
-          <span class="badge-a badge-brand">02 · Inventario Conectado</span>
-          <h3 class="font-display" style="font-size:1.45rem;margin:0.65rem 0 0.4rem;">Disponibilidad real al instante</h3>
-          <p style="font-size:0.86rem;color:var(--color-muted);margin:0;">Cualquier cambio de precio, existencia o nuevo lanzamiento desde administración actualiza esta vitrina de inmediato.</p>
-        </div>
-        <div>
-          <span class="badge-a badge-brand">03 · Empaque de Regalo</span>
-          <h3 class="font-display" style="font-size:1.45rem;margin:0.65rem 0 0.4rem;">Presentación lista para obsequiar</h3>
-          <p style="font-size:0.86rem;color:var(--color-muted);margin:0;">Cada orden viaja protegida en caja rígida reutilizable con sello de la casa sin cargo adicional.</p>
+    <!-- SECCIÓN 3 (100dvh): SERVICIOS & EXPERIENCIA DE ATELIER INTERACTIVA -->
+    <section id="servicios" class="fullscreen-section services-section">
+      <div class="container" style="width:100%;">
+        <div class="services-split">
+          <div style="display:flex;flex-direction:column;justify-content:center;">
+            <span class="badge-a badge-brand" style="align-self:flex-start;">Servicios &amp; Experiencia Auramar</span>
+            <h2 class="font-display" style="font-size:clamp(2rem,3.3vw,2.85rem);line-height:1.1;margin:0.65rem 0 0.75rem;">
+              Un taller pensado para acompañar cada pieza.
+            </h2>
+            <p style="font-size:0.92rem;color:var(--color-muted);margin:0 0 1.65rem;max-width:54ch;">
+              Selecciona cualquiera de nuestros servicios de casa para conocer tiempos, beneficios permanentes y opciones de personalización.
+            </p>
+
+            <!-- Lista interactiva de los 4 servicios -->
+            <div id="services-interactive-list"></div>
+          </div>
+
+          <!-- Escenario visual interactivo del servicio activo -->
+          <div id="services-stage-panel" class="service-stage-card"></div>
         </div>
       </div>
     </section>
 
-    <footer class="site-footer">
-      <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
-        <div>
-          <strong class="font-display" style="font-size:1.35rem;color:var(--color-primary);letter-spacing:0.05em;">AURAMAR</strong>
-          <span style="margin-left:0.75rem;">© 2026 · Maqueta de presentación cliente</span>
+    <!-- SECCIÓN 4 (100dvh): CÍRCULO PRIVADO + FOOTER EDITORIAL COMPLETO -->
+    <footer id="contacto" class="footer-fullscreen-section">
+      <div class="container" style="width:100%;">
+        <div class="newsletter-banner">
+          <div>
+            <span class="hero-kicker">Círculo Privado Auramar</span>
+            <h2 class="font-display" style="font-size:clamp(1.85rem,3vw,2.5rem);margin:0.85rem 0 0.45rem;">
+              Acceso anticipado a horneados y series limitadas.
+            </h2>
+            <p style="font-size:0.9rem;opacity:0.88;margin:0;max-width:50ch;">
+              Recibe invitaciones a ventas de taller, lanzamientos estacionales y un 10% de cortesía en tu primera orden.
+            </p>
+          </div>
+          <form id="newsletter-form" style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            <input type="email" id="newsletter-email" class="input-precise" required placeholder="tu-correo@ejemplo.com" aria-label="Correo electrónico" style="flex:1;min-width:200px;" />
+            <button type="submit" class="btn-island btn-accent">
+              <span>Suscribirme</span>
+              <span class="btn-island-icon">↗</span>
+            </button>
+          </form>
         </div>
-        <div style="display:flex;gap:0.75rem;">
-          <button type="button" class="btn-pill" data-switch-view="admin" data-subtab="inventory">Ir a Gestión de Inventario</button>
-          <button type="button" class="btn-pill" data-switch-view="admin" data-subtab="colors">Personalizar Colores HEX</button>
+      </div>
+
+      <div class="container" style="width:100%;">
+        <div class="footer-columns">
+          <div>
+            <a href="#hero" class="brand-wordmark" style="display:inline-block;margin-bottom:0.75rem;">AURAMAR</a>
+            <p style="font-size:0.84rem;color:var(--color-muted);margin:0 0 1rem;max-width:34ch;">
+              Casa botánica y estudio de objetos sensoriales elaborados artesanalmente en pequeñas partidas numeradas.
+            </p>
+            <div style="font-size:0.8rem;color:var(--color-ink);font-weight:600;">Showroom &amp; Taller</div>
+            <div style="font-size:0.8rem;color:var(--color-muted);margin-top:0.2rem;">
+              Av. Álvaro Obregón 184, Roma Norte · Mar a Dom 11:00–20:00 h
+            </div>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Colecciones</h3>
+            <ul class="footer-links-list">
+              <li><button type="button" data-footer-cat="Todos">Todo el Catálogo</button></li>
+              <li><button type="button" data-footer-cat="Aromas">Aromas &amp; Difusores</button></li>
+              <li><button type="button" data-footer-cat="Hogar">Cerámica &amp; Hogar</button></li>
+              <li><button type="button" data-footer-cat="Cuidado Personal">Cuidado Personal</button></li>
+              <li><button type="button" data-footer-cat="Regalos">Cofres de Regalo</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Servicios de Casa</h3>
+            <ul class="footer-links-list">
+              <li><a href="#servicios">Caligrafía &amp; Regalos Corporativos</a></li>
+              <li><a href="#servicios">Programa Refill (−20%)</a></li>
+              <li><a href="#servicios">Diseño Olfativo de Espacios</a></li>
+              <li><a href="#servicios">Envíos Asegurados &amp; Cambios</a></li>
+              <li><button type="button" data-open-cart>Abrir mi Bolsa (<span data-cart-count>0</span>)</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Contacto &amp; Gestión</h3>
+            <ul class="footer-links-list">
+              <li><a href="mailto:hola@auramar.mx">hola@auramar.mx</a></li>
+              <li class="font-mono-num">+52 (55) 4190 · 8230</li>
+              <li>Instagram · Pinterest · TikTok</li>
+              <li style="padding-top:0.4rem;">
+                <button type="button" data-switch-view="admin" data-subtab="inventory" style="font-weight:600;color:var(--color-primary);">
+                  → Consola de Inventario
+                </button>
+              </li>
+              <li>
+                <button type="button" data-switch-view="admin" data-subtab="colors" style="font-weight:600;color:var(--color-primary);">
+                  → Personalizador de Colores HEX
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="container footer-bottom-bar" style="width:100%;">
+        <div>© 2026 Auramar Estudio Botánico · Todos los derechos reservados.</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;">
+          <span>Privacidad · Términos · Pagos protegidos (Visa, MC, Amex, SPEI)</span>
+          <a href="#hero" class="btn-pill" style="padding:0.35rem 0.85rem;">Volver arriba ↑</a>
         </div>
       </div>
     </footer>
   </div>
 
   <!-- ========================================================================
-       VISTA 2: PÁGINA ADMINISTRATIVA (ADMIN OPCIÓN A: INVENTARIO + COLORES HEX)
+       VISTA 2: PÁGINA ADMINISTRATIVA (INVENTARIO + COLORES HEX EN LOCALSTORAGE)
        ======================================================================== -->
   <div id="view-admin" style="display:none;">
-    <header class="site-header">
-      <div class="container" style="min-height:var(--header-height);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-top:0.5rem;padding-bottom:0.5rem;">
+    <header class="site-header admin-sticky-header">
+      <div class="container" style="min-height:70px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-top:0.5rem;padding-bottom:0.5rem;">
         <div style="display:flex;align-items:center;gap:0.85rem;">
           <span class="brand-wordmark" style="font-size:1.5rem;">AURAMAR</span>
           <span class="badge-a badge-brand">Consola Administrativa</span>
@@ -198,8 +292,8 @@
         <section id="admin-panel-inventory">
           <div class="admin-topbar">
             <div>
-              <h1 style="font-size:1.45rem;margin:0;font-weight:700;">Inventario y Catálogo</h1>
-              <p style="font-size:0.84rem;color:var(--color-muted);margin:0.2rem 0 0;">Edita existencias, precios o crea nuevos productos; los cambios persisten en <code>localStorage</code>.</p>
+              <h1 style="font-size:1.45rem;margin:0;font-weight:700;">Inventario y Catálogo (12 SKUs)</h1>
+              <p style="font-size:0.84rem;color:var(--color-muted);margin:0.2rem 0 0;">Edita existencias, precios o agrega productos; el carrusel y la paginación se sincronizan en <code>localStorage</code>.</p>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
               <button type="button" id="btn-reset-inventory" class="btn-pill">Restaurar demo</button>
@@ -210,13 +304,9 @@
             </div>
           </div>
 
-          <!-- KPIs Admin Opción A -->
           <div id="admin-kpi-grid" class="kpi-grid"></div>
-
-          <!-- Slot de Alerta Contextual Opción A -->
           <div id="admin-stock-alert-slot"></div>
 
-          <!-- Filtros de Tabla -->
           <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
             <div style="flex:1;min-width:220px;">
               <input type="search" id="admin-search-input" class="input-precise" placeholder="Filtrar por nombre, SKU o categoría..." aria-label="Buscar SKU en inventario" />
@@ -231,7 +321,6 @@
             </div>
           </div>
 
-          <!-- Tabla Editorial Operativa Limpia (Opción A) -->
           <div class="admin-table-wrap">
             <table class="table-editorial-a">
               <thead>
@@ -250,13 +339,13 @@
           </div>
         </section>
 
-        <!-- SUB-SECCIÓN B: PERSONALIZACIÓN DE COLORES HEXADECIMALES -->
+        <!-- SUB-SECCIÓN B: PERSONALIZACIÓN DE COLORES HEX -->
         <section id="admin-panel-colors" style="display:none;">
           <div class="admin-topbar">
             <div>
               <h1 style="font-size:1.45rem;margin:0;font-weight:700;">Identidad Cromática en Vivo (Hexadecimal)</h1>
               <p style="font-size:0.84rem;color:var(--color-muted);margin:0.2rem 0 0;">
-                Escribe cualquier valor <code>#RRGGBB</code> para probar variaciones frente al cliente. El sistema calcula el contraste WCAG y guarda la selección en <code>localStorage</code>.
+                Ingresa cualquier código <code>#RRGGBB</code>; se guarda en <code>localStorage</code> y actualiza Hero, Carrusel, Servicios y Footer.
               </p>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
@@ -268,21 +357,18 @@
             </div>
           </div>
 
-          <!-- Alerta informativa Opción A -->
           <div class="alert-banner-a" style="margin-bottom:1.4rem;">
             <div>
               <strong>★ Modo presentación con cliente activo</strong>
-              <div style="margin-top:0.15rem;">Puedes aplicar en un clic cualquiera de las paletas pre-evaluadas o ingresar códigos hexadecimales personalizados abajo y pulsar "Ver tienda pública" para inspeccionar el resultado completo.</div>
+              <div style="margin-top:0.15rem;">Aplica cualquiera de las paletas preconfiguradas o escribe códigos hexadecimales propios con validación automática de contraste WCAG.</div>
             </div>
           </div>
 
-          <!-- Presets rápidos -->
           <div style="margin-bottom:1.5rem;">
             <div class="field-label" style="margin-bottom:0.5rem;">Paletas preconfiguradas de comparación rápida:</div>
             <div id="hex-presets-bar" style="display:flex;flex-wrap:wrap;gap:0.55rem;"></div>
           </div>
 
-          <!-- Tarjetas de edición HEX -->
           <div id="hex-tokens-grid" class="hex-grid"></div>
         </section>
 
@@ -290,15 +376,11 @@
     </main>
   </div>
 
-  <!-- ========================================================================
-       CARRITO LATERAL DESLIZANTE (FEEDBACK OPCIÓN C)
-       ======================================================================== -->
+  <!-- CARRITO LATERAL DESLIZANTE (FEEDBACK OPCIÓN C) -->
   <div id="cart-backdrop" class="drawer-backdrop"></div>
   <aside id="cart-drawer" class="cart-drawer-c" aria-label="Bolsa de compras">
     <div class="drawer-header">
-      <div>
-        <h2 class="font-display" style="font-size:1.5rem;margin:0;">Tu Bolsa (<span class="font-mono-num" data-cart-count>0</span>)</h2>
-      </div>
+      <h2 class="font-display" style="font-size:1.5rem;margin:0;">Tu Bolsa (<span class="font-mono-num" data-cart-count>0</span>)</h2>
       <button type="button" id="close-cart-btn" class="btn-pill" style="padding:0.35rem 0.7rem;" aria-label="Cerrar bolsa">✕</button>
     </div>
 
@@ -323,9 +405,7 @@
     </div>
   </aside>
 
-  <!-- ========================================================================
-       MODAL CREAR / EDITAR PRODUCTO EN ADMIN (INPUTS OPCIÓN A)
-       ======================================================================== -->
+  <!-- MODAL CREAR / EDITAR PRODUCTO EN ADMIN -->
   <div id="product-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-form-title">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;">
@@ -341,7 +421,7 @@
           </div>
           <div class="field-group">
             <label class="field-label" for="prod-sku">Código SKU</label>
-            <input type="text" id="prod-sku" class="input-precise font-mono-num" required placeholder="AU-009" />
+            <input type="text" id="prod-sku" class="input-precise font-mono-num" required placeholder="AU-013" />
           </div>
         </div>
 
@@ -363,7 +443,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
           <div class="field-group">
             <label class="field-label" for="prod-badge">Etiqueta opcional</label>
-            <input type="text" id="prod-badge" class="input-precise" placeholder="Nuevo / Edición limitada" />
+            <input type="text" id="prod-badge" class="input-precise" placeholder="Nuevo / Recargable" />
           </div>
           <div class="field-group">
             <label class="field-label" for="prod-art">Ilustración de vitrina</label>
@@ -401,7 +481,7 @@
     </div>
   </div>
 
-  <!-- PILA DE NOTIFICACIONES FLOTANTES (FEEDBACK OPCIÓN A: BORDE COMPLETO 1PX TINTADO) -->
+  <!-- NOTIFICACIONES FLOTANTES (FEEDBACK OPCIÓN A: BORDE COMPLETO 1PX TINTADO) -->
   <div id="notification-stack" class="notification-stack" aria-live="polite"></div>
 
   <script src="js/store.js"></script>
