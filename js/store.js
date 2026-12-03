@@ -13,20 +13,21 @@
     THEME: 'auramar_theme_v1'
   };
 
-  /* Paleta aprobada por defecto: Ruta 5 · Berry & Milkshake */
+  /* Paleta aprobada por defecto: Ruta 5 · Berry & Milkshake + Detalles Sage #829672 */
   const DEFAULT_THEME = {
     primary: '#420D19',   // Berry
     secondary: '#741E31', // Strawberry Smoothie (Hover / Acento secundario)
     ink: '#2F020C',       // Rotten Cherry (Tinta profunda)
     accent: '#F6BAD6',    // Milkshake (Destacado luminoso)
     soft: '#F1D3DF',      // Strawberry Sorbet (Chips / Superficie suave)
+    botanical: '#829672', // Sage Green (Detalles botánicos, hojas, barra envío, sellos)
     canvas: '#FCF8FA',    // Snow Blush (Lienzo 60% limpio)
     surface: '#FFFFFF'    // Pure White (Tarjetas y tablas)
   };
 
   const THEME_PRESETS = {
     berry_milkshake: {
-      label: 'Berry & Milkshake (Por defecto)',
+      label: 'Berry & Milkshake + Sage (Por defecto)',
       values: { ...DEFAULT_THEME }
     },
     evergreen_peony: {
@@ -37,6 +38,7 @@
         ink: '#1A241E',
         accent: '#F2D1D4',
         soft: '#E8ECE4',
+        botanical: '#829672',
         canvas: '#F4F3F1',
         surface: '#FFFFFF'
       }
@@ -49,6 +51,7 @@
         ink: '#211518',
         accent: '#EAB9B3',
         soft: '#F6E6E4',
+        botanical: '#829672',
         canvas: '#FAF6EE',
         surface: '#FFFFFF'
       }
@@ -61,6 +64,7 @@
         ink: '#211518',
         accent: '#C5A36B',
         soft: '#F6EFE2',
+        botanical: '#829672',
         canvas: '#FAF6EE',
         surface: '#FFFFFF'
       }
@@ -348,6 +352,9 @@
       const softFg = contrastRatio(t.soft, t.primary) >= 4.5
         ? t.primary
         : pickBestForeground(t.soft, t.ink);
+      const botanicalFg = pickBestForeground(t.botanical, t.ink);
+      const botanicalSoft = mixHex('#FFFFFF', t.botanical, 0.16);
+      const botanicalDeep = mixHex(t.botanical, '#162019', 0.54);
 
       const borderSubtle = mixHex(t.canvas, t.ink, 0.11);
       const borderStrong = mixHex(t.canvas, t.ink, 0.22);
@@ -363,6 +370,10 @@
       root.style.setProperty('--color-accent-fg', accentFg);
       root.style.setProperty('--color-soft', t.soft);
       root.style.setProperty('--color-soft-fg', softFg);
+      root.style.setProperty('--color-botanical', t.botanical);
+      root.style.setProperty('--color-botanical-fg', botanicalFg);
+      root.style.setProperty('--color-botanical-soft', botanicalSoft);
+      root.style.setProperty('--color-botanical-deep', botanicalDeep);
       root.style.setProperty('--color-canvas', t.canvas);
       root.style.setProperty('--color-admin-bg', adminCanvas);
       root.style.setProperty('--color-surface', t.surface);

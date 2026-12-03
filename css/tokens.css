@@ -19,6 +19,7 @@
   --raw-smoothie:      #741E31;
   --raw-milkshake:     #F6BAD6;
   --raw-sorbet:        #F1D3DF;
+  --raw-sage:          #829672;
   --raw-snow-blush:    #FCF8FA;
 
   /* Neutros estructurales */
@@ -68,6 +69,10 @@
   --color-accent-fg:      var(--raw-rotten-cherry);
   --color-soft:           var(--raw-sorbet);
   --color-soft-fg:        var(--raw-berry);
+  --color-botanical:      var(--raw-sage);
+  --color-botanical-fg:   var(--raw-rotten-cherry);
+  --color-botanical-soft: #ECF0E8;
+  --color-botanical-deep: #3E4D33;
   --color-canvas:         var(--raw-snow-blush);
   --color-admin-bg:       var(--raw-admin-canvas);
   --color-surface:        var(--raw-white);
