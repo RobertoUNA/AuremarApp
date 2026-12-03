@@ -1,14 +1,14 @@
 /* ==========================================================================
    AURAMAR — MOTOR DE ESTADO PERSISTENTE EN LOCALSTORAGE (store.js)
    Gestiona:
-   1. Inventario de productos (auramar_inventory_v1)
+   1. Inventario de 12 productos para paginación y carrusel (auramar_inventory_v2)
    2. Bolsa de compras / Carrito (auramar_cart_v1)
    3. Tema de colores Hexadecimales + cálculo WCAG 2.1 (auramar_theme_v1)
    ========================================================================== */
 
 (function (window) {
   const STORAGE_KEYS = {
-    INVENTORY: 'auramar_inventory_v1',
+    INVENTORY: 'auramar_inventory_v2',
     CART: 'auramar_cart_v1',
     THEME: 'auramar_theme_v1'
   };
@@ -24,7 +24,6 @@
     surface: '#FFFFFF'    // Pure White (Tarjetas y tablas)
   };
 
-  /* Presets adicionales para demostraciones rápidas con el cliente */
   const THEME_PRESETS = {
     berry_milkshake: {
       label: 'Berry & Milkshake (Por defecto)',
@@ -98,7 +97,7 @@
       sku: 'AU-003',
       name: 'Sérum Iluminador Sorbet Antioxidante',
       category: 'Cuidado Personal',
-      desc: 'Fórmula ligera con aceite de semilla de frambuesa y escualano botánico · 30 ml.',
+      desc: 'Aceite de semilla de frambuesa y escualano botánico de rápida absorción · 30 ml.',
       price: 1150,
       stock: 12,
       published: true,
@@ -126,7 +125,7 @@
       price: 740,
       stock: 22,
       published: true,
-      badge: '',
+      badge: 'Recargable',
       artType: 'diffuser'
     },
     {
@@ -158,16 +157,63 @@
       sku: 'AU-008',
       name: 'Cofre Ritual Colección Auramar',
       category: 'Regalos',
-      desc: 'Incluye vela cerámica, bruma textil de 50 ml y tarjeta caligrafiada.',
+      desc: 'Incluye vela cerámica, bruma textil de 50 ml y tarjeta caligrafiada a mano.',
       price: 1590,
       stock: 9,
+      published: true,
+      badge: 'Set Regalo',
+      artType: 'gift'
+    },
+    {
+      id: 'prod-9',
+      sku: 'AU-009',
+      name: 'Bruma de Lino & Almohada Peonía',
+      category: 'Aromas',
+      desc: 'Rocío botánico relajante para textiles de descanso con notas florales suaves · 120 ml.',
+      price: 540,
+      stock: 15,
+      published: true,
+      badge: 'Nuevo',
+      artType: 'perfume'
+    },
+    {
+      id: 'prod-10',
+      sku: 'AU-010',
+      name: 'Vela Doble Mecha Higo Nocturno',
+      category: 'Hogar',
+      desc: 'Recipiente ancho de cerámica reutilizable con 65 horas de combustión limpia.',
+      price: 860,
+      stock: 8,
+      published: true,
+      badge: 'Recargable',
+      artType: 'candle'
+    },
+    {
+      id: 'prod-11',
+      sku: 'AU-011',
+      name: 'Aceite Corporal Seda de Almendra',
+      category: 'Cuidado Personal',
+      desc: 'Macerado botánico nutritivo de acabado seco y aroma envolvente · 100 ml.',
+      price: 920,
+      stock: 11,
+      published: true,
+      badge: '',
+      artType: 'serum'
+    },
+    {
+      id: 'prod-12',
+      sku: 'AU-012',
+      name: 'Estuche Dúo Descubrimiento Regalo',
+      category: 'Regalos',
+      desc: 'Dos formatos de viaje en caja rígida con cinta de satén personalizada.',
+      price: 680,
+      stock: 5,
       published: true,
       badge: 'Set Regalo',
       artType: 'gift'
     }
   ];
 
-  /* Utilidades Hex y WCAG 2.1 */
   function normalizeHex(val) {
     if (typeof val !== 'string') return null;
     let clean = val.trim().replace(/^#/, '');
@@ -232,9 +278,7 @@
   function saveJson(key, data) {
     try {
       window.localStorage.setItem(key, JSON.stringify(data));
-    } catch (_) {
-      // Fallback silencioso si el navegador restringe almacenamiento
-    }
+    } catch (_) {}
   }
 
   const Store = {
