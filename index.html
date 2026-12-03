@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auramar · Tienda &amp; Plataforma de Gestión (Maqueta Cliente)</title>
+
+  <!-- Tipografía Opción A: Cormorant Garamond + Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-view="storefront">
+
+  <!-- BARRA SUPERIOR DE DEMOSTRACIÓN (Conmutador rápido para mostrar al cliente) -->
+  <div class="demo-switcher-bar">
+    <div class="demo-switcher-inner">
+      <div style="display:flex;align-items:center;gap:0.55rem;">
+        <span style="width:0.5rem;height:0.5rem;border-radius:9999px;background:var(--color-accent);display:inline-block;"></span>
+        <span><strong>Maqueta Interactiva Auramar</strong> · Datos e identidad sincronizados en <code>localStorage</code></span>
+      </div>
+      <div class="demo-mode-pills" role="tablist" aria-label="Cambiar vista de la maqueta">
+        <button type="button" class="demo-mode-btn is-active" data-switch-view="storefront">Vista Pública (Tienda)</button>
+        <button type="button" class="demo-mode-btn" data-switch-view="admin" data-subtab="inventory">Panel Admin (Inventario)</button>
+        <button type="button" class="demo-mode-btn" data-switch-view="admin" data-subtab="colors">Colores HEX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VISTA 1: TIENDA PÚBLICA (HEADER A + HERO B + CATÁLOGO A + CARRITO C)
+       ======================================================================== -->
+  <div id="view-storefront">
+
+    <!-- Cinta promocional superior -->
+    <div class="promo-ribbon">
+      Envío sin costo en pedidos superiores a $1,200 MXN · Edición Cápsula Otoño–Invierno disponible
+    </div>
+
+    <!-- Header Opción A: Editorial Centrada -->
+    <header class="site-header">
+      <div class="container header-grid">
+        <nav class="header-nav" aria-label="Navegación tienda">
+          <a href="#catalogo" class="header-link">Catálogo</a>
+          <a href="#esencia" class="header-link">Nuestro Taller</a>
+          <a href="#catalogo" class="header-link" onclick="document.getElementById('catalog-sort-select').value='price-asc';document.getElementById('catalog-sort-select').dispatchEvent(new Event('change'));">Regalos</a>
+        </nav>
+
+        <a href="#" class="brand-wordmark">AURAMAR</a>
+
+        <div class="header-actions">
+          <button type="button" id="header-search-btn" class="btn-pill" aria-label="Ir al buscador del catálogo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <span style="display:none;" class="sm-show">Buscar</span>
+          </button>
+
+          <button type="button" id="open-cart-btn" class="btn-pill btn-pill-soft" aria-label="Abrir bolsa de compras">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 7h12l1 13H5L6 7z"></path>
+              <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+            </svg>
+            <span>Bolsa (<span class="font-mono-num" data-cart-count>0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Opción B: Inmersivo Color-Drenched + Botones Opción B (Island) -->
+    <section class="hero-drenched">
+      <div class="container hero-layout">
+        <div>
+          <span class="hero-kicker">★ Colección Artesanal · Stock en Tiempo Real</span>
+          <h1 class="hero-title">Objetos sensoriales creados para habitar la calma.</h1>
+          <p class="hero-subtitle">
+            Aromas botánicos, cerámica esmaltada a mano y piezas de piel trabajadas en series cortas. Cada artículo del catálogo refleja nuestra disponibilidad real en taller.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#catalogo" class="btn-island btn-accent">
+              <span>Explorar el catálogo</span>
+              <span class="btn-island-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M7 17L17 7M17 7H8M17 7V16"></path>
+                </svg>
+              </span>
+            </a>
+            <a href="#esencia" class="btn-pill btn-pill-on-dark">Conocer el proceso</a>
+          </div>
+        </div>
+
+        <div class="hero-showcase-card" id="hero-featured-slot">
+          <!-- Renderizado dinámicamente por app.js con el producto estrella -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo Público: Product Card Opción A + Inputs Opción A + Badges Opción A -->
+    <main id="catalogo" class="catalog-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="badge-a badge-brand">Catálogo en vivo</span>
+            <h2 class="font-display" style="font-size:clamp(1.85rem,3vw,2.5rem);margin:0.55rem 0 0;">Selección de Temporada</h2>
+          </div>
+          <span id="catalog-count-label" class="font-mono-num" style="font-size:0.84rem;color:var(--color-muted);">8 piezas disponibles</span>
+        </div>
+
+        <!-- Barra de filtros y búsqueda (Inputs Opción A) -->
+        <div class="catalog-controls">
+          <div class="category-chips" id="catalog-category-chips"></div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;width:100%;max-width:460px;">
+            <div style="flex:1;min-width:200px;">
+              <input type="search" id="catalog-search-input" class="input-precise" placeholder="Buscar por aroma, pieza o SKU..." aria-label="Buscar en catálogo" />
+            </div>
+            <div style="width:170px;">
+              <select id="catalog-sort-select" class="select-precise" aria-label="Ordenar productos">
+                <option value="featured">Orden: Destacados</option>
+                <option value="price-asc">Precio: Menor a mayor</option>
+                <option value="price-desc">Precio: Mayor a menor</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grilla Galería Limpia (Opción A) -->
+        <div id="catalog-product-grid" class="product-grid"></div>
+      </div>
+    </main>
+
+    <!-- Bloque editorial de marca -->
+    <section id="esencia" style="border-top:1px solid var(--color-border);background:var(--color-surface);padding:4rem 0;">
+      <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;">
+        <div>
+          <span class="badge-a badge-brand">01 · Series Cortas</span>
+          <h3 class="font-display" style="font-size:1.45rem;margin:0.65rem 0 0.4rem;">Producción honesta en pequeños lotes</h3>
+          <p style="font-size:0.86rem;color:var(--color-muted);margin:0;">Formulaciones limpias y horneados numerados para garantizar frescura y trazabilidad en cada envío.</p>
+        </div>
+        <div>
+          <span class="badge-a badge-brand">02 · Inventario Conectado</span>
+          <h3 class="font-display" style="font-size:1.45rem;margin:0.65rem 0 0.4rem;">Disponibilidad real al instante</h3>
+          <p style="font-size:0.86rem;color:var(--color-muted);margin:0;">Cualquier cambio de precio, existencia o nuevo lanzamiento desde administración actualiza esta vitrina de inmediato.</p>
+        </div>
+        <div>
+          <span class="badge-a badge-brand">03 · Empaque de Regalo</span>
+          <h3 class="font-display" style="font-size:1.45rem;margin:0.65rem 0 0.4rem;">Presentación lista para obsequiar</h3>
+          <p style="font-size:0.86rem;color:var(--color-muted);margin:0;">Cada orden viaja protegida en caja rígida reutilizable con sello de la casa sin cargo adicional.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <strong class="font-display" style="font-size:1.35rem;color:var(--color-primary);letter-spacing:0.05em;">AURAMAR</strong>
+          <span style="margin-left:0.75rem;">© 2026 · Maqueta de presentación cliente</span>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+          <button type="button" class="btn-pill" data-switch-view="admin" data-subtab="inventory">Ir a Gestión de Inventario</button>
+          <button type="button" class="btn-pill" data-switch-view="admin" data-subtab="colors">Personalizar Colores HEX</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       VISTA 2: PÁGINA ADMINISTRATIVA (ADMIN OPCIÓN A: INVENTARIO + COLORES HEX)
+       ======================================================================== -->
+  <div id="view-admin" style="display:none;">
+    <header class="site-header">
+      <div class="container" style="min-height:var(--header-height);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-top:0.5rem;padding-bottom:0.5rem;">
+        <div style="display:flex;align-items:center;gap:0.85rem;">
+          <span class="brand-wordmark" style="font-size:1.5rem;">AURAMAR</span>
+          <span class="badge-a badge-brand">Consola Administrativa</span>
+        </div>
+
+        <div class="admin-subnav" role="tablist">
+          <button type="button" class="admin-tab-btn is-active" data-admin-tab="inventory">1. Gestión de Inventario</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="colors">2. Colores de la Página (HEX)</button>
+        </div>
+
+        <button type="button" class="btn-island btn-primary" data-switch-view="storefront">
+          <span>Ver tienda pública</span>
+          <span class="btn-island-icon" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-shell">
+      <div class="container">
+
+        <!-- SUB-SECCIÓN A: GESTIÓN DE INVENTARIO -->
+        <section id="admin-panel-inventory">
+          <div class="admin-topbar">
+            <div>
+              <h1 style="font-size:1.45rem;margin:0;font-weight:700;">Inventario y Catálogo</h1>
+              <p style="font-size:0.84rem;color:var(--color-muted);margin:0.2rem 0 0;">Edita existencias, precios o crea nuevos productos; los cambios persisten en <code>localStorage</code>.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+              <button type="button" id="btn-reset-inventory" class="btn-pill">Restaurar demo</button>
+              <button type="button" id="btn-new-product" class="btn-island btn-primary">
+                <span>Nuevo producto</span>
+                <span class="btn-island-icon">+</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPIs Admin Opción A -->
+          <div id="admin-kpi-grid" class="kpi-grid"></div>
+
+          <!-- Slot de Alerta Contextual Opción A -->
+          <div id="admin-stock-alert-slot"></div>
+
+          <!-- Filtros de Tabla -->
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+            <div style="flex:1;min-width:220px;">
+              <input type="search" id="admin-search-input" class="input-precise" placeholder="Filtrar por nombre, SKU o categoría..." aria-label="Buscar SKU en inventario" />
+            </div>
+            <div style="width:210px;">
+              <select id="admin-filter-select" class="select-precise" aria-label="Filtrar por estado">
+                <option value="all">Estado: Todos los SKUs</option>
+                <option value="published">Solo publicados</option>
+                <option value="low">Stock bajo / agotados (≤ 5)</option>
+                <option value="hidden">Ocultos en tienda</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tabla Editorial Operativa Limpia (Opción A) -->
+          <div class="admin-table-wrap">
+            <table class="table-editorial-a">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>SKU</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th>Stock rápido</th>
+                  <th style="text-align:right;">Precio</th>
+                  <th style="text-align:right;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-inventory-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SUB-SECCIÓN B: PERSONALIZACIÓN DE COLORES HEXADECIMALES -->
+        <section id="admin-panel-colors" style="display:none;">
+          <div class="admin-topbar">
+            <div>
+              <h1 style="font-size:1.45rem;margin:0;font-weight:700;">Identidad Cromática en Vivo (Hexadecimal)</h1>
+              <p style="font-size:0.84rem;color:var(--color-muted);margin:0.2rem 0 0;">
+                Escribe cualquier valor <code>#RRGGBB</code> para probar variaciones frente al cliente. El sistema calcula el contraste WCAG y guarda la selección en <code>localStorage</code>.
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+              <button type="button" id="btn-copy-hex-json" class="btn-pill">Copiar variables CSS</button>
+              <button type="button" id="btn-reset-theme" class="btn-island btn-primary">
+                <span>Restaurar Berry &amp; Milkshake</span>
+                <span class="btn-island-icon">↺</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Alerta informativa Opción A -->
+          <div class="alert-banner-a" style="margin-bottom:1.4rem;">
+            <div>
+              <strong>★ Modo presentación con cliente activo</strong>
+              <div style="margin-top:0.15rem;">Puedes aplicar en un clic cualquiera de las paletas pre-evaluadas o ingresar códigos hexadecimales personalizados abajo y pulsar "Ver tienda pública" para inspeccionar el resultado completo.</div>
+            </div>
+          </div>
+
+          <!-- Presets rápidos -->
+          <div style="margin-bottom:1.5rem;">
+            <div class="field-label" style="margin-bottom:0.5rem;">Paletas preconfiguradas de comparación rápida:</div>
+            <div id="hex-presets-bar" style="display:flex;flex-wrap:wrap;gap:0.55rem;"></div>
+          </div>
+
+          <!-- Tarjetas de edición HEX -->
+          <div id="hex-tokens-grid" class="hex-grid"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       CARRITO LATERAL DESLIZANTE (FEEDBACK OPCIÓN C)
+       ======================================================================== -->
+  <div id="cart-backdrop" class="drawer-backdrop"></div>
+  <aside id="cart-drawer" class="cart-drawer-c" aria-label="Bolsa de compras">
+    <div class="drawer-header">
+      <div>
+        <h2 class="font-display" style="font-size:1.5rem;margin:0;">Tu Bolsa (<span class="font-mono-num" data-cart-count>0</span>)</h2>
+      </div>
+      <button type="button" id="close-cart-btn" class="btn-pill" style="padding:0.35rem 0.7rem;" aria-label="Cerrar bolsa">✕</button>
+    </div>
+
+    <div class="drawer-shipping-bar">
+      <div id="drawer-shipping-msg">Calculando envío...</div>
+      <div class="shipping-track">
+        <div id="drawer-shipping-fill" class="shipping-fill" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div id="drawer-items-list" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:0.9rem;color:var(--color-muted);font-weight:500;">Subtotal estimado</span>
+        <strong id="drawer-subtotal" class="font-mono-num" style="font-size:1.25rem;">$0</strong>
+      </div>
+      <button type="button" id="drawer-checkout-btn" class="btn-island btn-primary" style="width:100%;justify-content:space-between;">
+        <span>Simular compra y descontar stock</span>
+        <span class="btn-island-icon">↗</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       MODAL CREAR / EDITAR PRODUCTO EN ADMIN (INPUTS OPCIÓN A)
+       ======================================================================== -->
+  <div id="product-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-form-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;">
+        <h2 id="modal-form-title" style="font-size:1.15rem;margin:0;">Editar producto</h2>
+        <button type="button" id="close-product-modal" class="btn-pill" style="padding:0.25rem 0.65rem;">✕</button>
+      </div>
+
+      <form id="product-form" style="display:flex;flex-direction:column;gap:0.9rem;">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.75rem;">
+          <div class="field-group">
+            <label class="field-label" for="prod-name">Nombre del producto</label>
+            <input type="text" id="prod-name" class="input-precise" required placeholder="Ej. Vela Cerámica Berry" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="prod-sku">Código SKU</label>
+            <input type="text" id="prod-sku" class="input-precise font-mono-num" required placeholder="AU-009" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;">
+          <div class="field-group">
+            <label class="field-label" for="prod-category">Categoría</label>
+            <input type="text" id="prod-category" class="input-precise" placeholder="Aromas" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="prod-price">Precio (MXN)</label>
+            <input type="number" id="prod-price" class="input-precise font-mono-num" min="0" step="1" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="prod-stock">Stock actual</label>
+            <input type="number" id="prod-stock" class="input-precise font-mono-num" min="0" step="1" required />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="field-group">
+            <label class="field-label" for="prod-badge">Etiqueta opcional</label>
+            <input type="text" id="prod-badge" class="input-precise" placeholder="Nuevo / Edición limitada" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="prod-art">Ilustración de vitrina</label>
+            <select id="prod-art" class="select-precise">
+              <option value="perfume">Frasco Esencia</option>
+              <option value="candle">Vela Cerámica</option>
+              <option value="serum">Sérum Gotero</option>
+              <option value="bag">Bolso Artesanal</option>
+              <option value="diffuser">Difusor Varillas</option>
+              <option value="vase">Jarrón Escultórico</option>
+              <option value="balm">Bálsamo Tarro</option>
+              <option value="gift">Cofre Regalo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="prod-desc">Descripción breve</label>
+          <input type="text" id="prod-desc" class="input-precise" placeholder="Notas sensoriales, materiales y contenido neto..." />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.84rem;font-weight:500;cursor:pointer;">
+          <input type="checkbox" id="prod-published" checked style="accent-color:var(--color-primary);width:1rem;height:1rem;" />
+          Visible en el catálogo público de la tienda
+        </label>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.6rem;padding-top:0.5rem;border-top:1px solid var(--color-border);">
+          <button type="button" id="cancel-product-modal" class="btn-pill">Cancelar</button>
+          <button type="submit" class="btn-island btn-primary">
+            <span>Guardar cambios</span>
+            <span class="btn-island-icon">✓</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PILA DE NOTIFICACIONES FLOTANTES (FEEDBACK OPCIÓN A: BORDE COMPLETO 1PX TINTADO) -->
+  <div id="notification-stack" class="notification-stack" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

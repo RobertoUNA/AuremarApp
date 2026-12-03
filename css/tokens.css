@@ -1,0 +1,83 @@
+/* ==========================================================================
+   AURAMAR — SISTEMA DE TOKENS EN 3 CAPAS (Guía de Estilos Aprobada)
+   - Paleta base: Ruta 5 · Berry & Milkshake (#2F020C, #420D19, #741E31, #F6BAD6, #F1D3DF)
+   - Tipografía: Opción A (Cormorant Garamond + Plus Jakarta Sans + JetBrains Mono)
+   - Botones: Opción B (Cápsula Island rounded-full)
+   - Navbar: Opción A (Editorial Centrada)
+   - Hero: Opción B (Inmersivo Color-Drenched)
+   - Producto: Opción A (Galería Limpia)
+   - Inputs: Opción A (Contorno Preciso 1px + doble anillo)
+   - Badges: Opción A (Pastel Semántico AA + icono)
+   - Admin: Opción A (Tabla Editorial Operativa Limpia)
+   - Feedback: Opción A (Alertas y Notificaciones 1px) + Opción C (Drawer Carrito)
+   ========================================================================== */
+
+:root {
+  /* CAPA 1: PRIMITIVES (Editables dinámicamente desde el Admin en localStorage) */
+  --raw-rotten-cherry: #2F020C;
+  --raw-berry:         #420D19;
+  --raw-smoothie:      #741E31;
+  --raw-milkshake:     #F6BAD6;
+  --raw-sorbet:        #F1D3DF;
+  --raw-snow-blush:    #FCF8FA;
+
+  /* Neutros estructurales */
+  --raw-white:         #FFFFFF;
+  --raw-admin-canvas:  #FCFBFC;
+  --raw-muted-berry:   #6B575E;
+  --raw-border:        #EADCE2;
+  --raw-border-strong: #D5BFC8;
+
+  /* Semánticos exclusivos de sistema */
+  --sys-success-bg:     #E7F4EC;
+  --sys-success-fg:     #165B36;
+  --sys-success-border: #B7DFC7;
+
+  --sys-warning-bg:     #FEF3C7;
+  --sys-warning-fg:     #854D0E;
+  --sys-warning-border: #F6D58E;
+
+  --sys-danger-bg:      #FEE2E2;
+  --sys-danger-fg:      #B91C1C;
+  --sys-danger-border:  #F8B4B4;
+
+  /* Tipografía Opción A */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans:    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Radios y Movimiento */
+  --radius-pill:  9999px;
+  --radius-input: 0.5rem;
+  --radius-card:  0.75rem;
+  --radius-panel: 1rem;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer:     cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast:   160ms;
+  --duration-normal: 240ms;
+  --duration-drawer: 340ms;
+
+  /* CAPA 2: SEMANTIC TOKENS */
+  --color-primary:        var(--raw-berry);
+  --color-primary-fg:     #FFFFFF;
+  --color-secondary:      var(--raw-smoothie);
+  --color-secondary-fg:   #FFFFFF;
+  --color-ink:            var(--raw-rotten-cherry);
+  --color-accent:         var(--raw-milkshake);
+  --color-accent-fg:      var(--raw-rotten-cherry);
+  --color-soft:           var(--raw-sorbet);
+  --color-soft-fg:        var(--raw-berry);
+  --color-canvas:         var(--raw-snow-blush);
+  --color-admin-bg:       var(--raw-admin-canvas);
+  --color-surface:        var(--raw-white);
+  --color-muted:          var(--raw-muted-berry);
+  --color-border:         var(--raw-border);
+  --color-border-strong:  var(--raw-border-strong);
+
+  /* CAPA 3: COMPONENT TOKENS */
+  --btn-radius:     var(--radius-pill);
+  --input-radius:   var(--radius-input);
+  --drawer-width:   420px;
+  --header-height:  72px;
+}
