@@ -35,7 +35,7 @@ Este plan ordena la construcción incremental de **AuremarApp** asegurando costo
 - [x] Módulo `modules/expenses` + Dashboard Administrativo:
   - Registro de gastos operativos (cajas/papelería de *unboxing*, envíos Correos de CR / mensajería, pauta).
   - Resumen ejecutivo por período: ventas brutas, IVA 13% recaudado, costo de mercadería vendida, gastos y utilidad real en colones y dólares.
-- [ ] Suite de pruebas de integración y E2E (`Playwright`) + despliegue privado protegido para validación real.
+- [x] Suite de pruebas de integración y E2E (`Playwright`) + kit de despliegue privado protegido (`Dockerfile` standalone y `docs/deployment.md`) para validación real.
 
 ---
 
