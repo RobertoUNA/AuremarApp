@@ -14,8 +14,10 @@
 | **Hero (Etapa 2)** | **Opción B · Inmersivo Color-Drenched** | Superficie primaria `#420D19` con acento luminoso `#F6BAD6` (`9.91:1` AAA) y vitrina destacada |
 | **Tarjeta de Producto** | **Opción A · Galería Limpia** | Imagen `4:4.35` limpia sin caja exterior pesada, etiqueta superior y precio tabular |
 | **Inputs y Filtros** | **Opción A · Contorno Preciso** | Borde `1px` (`--color-border`) y doble anillo de foco (`box-shadow` concéntrico) |
+| **Droplists / Selectores** | **Opción A · Popover Preciso Personalizado** | Reemplaza al `<select>` nativo del SO mediante `role="listbox"` estilizado con superficie `--color-surface`, borde `--color-border-strong`, radio `--radius-card`, doble anillo de foco y estados hover/seleccionado en `--color-soft` / `--color-primary` |
 | **Badges y Estados** | **Opción A · Pastel Semántico AA** | Fondos suaves con texto de alto contraste WCAG AA e icono de estado |
-| **Panel Admin (Etapa 1)** | **Opción A · Tabla Editorial Operativa Limpia** | Lienzo `#FCFBFC`, KPIs sobrios + tablas con divisores horizontales finos, tipografía numérica tabular (`font-variant-numeric: tabular-nums`) y edición rápida |
+| **Panel Admin (Etapa 1)** | **Opción A · Barra Lateral + Tabla Editorial Limpia** | **Barra Lateral Operativa (`Sidebar`)** + lienzo `#FCFBFC`, KPIs sobrios + tablas con divisores horizontales finos, tipografía numérica tabular (`font-variant-numeric: tabular-nums`) y edición rápida en Drawers |
+| **Modo Oscuro** | **Ruta 5 · Berry Nocturne + Sage** | Activado vía `[data-theme="dark"]` reasignando únicamente tokens semánticos de Capa 2 (`#14090D` lienzo admin, `#231017` superficie, `#FAF0F4` texto, `#F6BAD6` acción primaria con texto `#2F020C` AAA y acentos Sage `#829672`) |
 | **Feedback y Superficies** | **Opción A + Opción C** | **Opción A** (Banner borde completo `1px` tintado) para alertas y notificaciones; **Opción C** (Drawer lateral deslizante) para paneles de detalle y carrito |
 
 ## Reglas de Implementación de Tokens (3 Capas)

@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -19,6 +20,7 @@ export const products = pgTable(
     name: text('name').notNull(),
     description: text('description'),
     categoryCode: text('category_code').notNull(),
+    productTypeCode: text('product_type_code'),
     presentation: text('presentation'),
     imageUrl: text('image_url'),
     currency: text('currency').notNull().default('CRC'),
@@ -41,10 +43,31 @@ export const products = pgTable(
   },
   (table) => [
     index('idx_products_category_code').on(table.categoryCode),
+    index('idx_products_product_type_code').on(table.productTypeCode),
     index('idx_products_status_published').on(table.status, table.published),
     check('chk_products_stock_non_negative', sql`${table.stockQuantity} >= 0`),
   ],
 );
 
+export const catalogTaxonomies = pgTable(
+  'catalog_taxonomies',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    groupKey: text('group_key').notNull(),
+    code: text('code').notNull(),
+    label: text('label').notNull(),
+    description: text('description'),
+    active: boolean('active').notNull().default(true),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('uq_catalog_taxonomies_group_code').on(table.groupKey, table.code),
+    index('idx_catalog_taxonomies_group_active').on(table.groupKey, table.active, table.sortOrder),
+  ],
+);
+
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
+export type CatalogTaxonomyRow = typeof catalogTaxonomies.$inferSelect;
+export type NewCatalogTaxonomyRow = typeof catalogTaxonomies.$inferInsert;

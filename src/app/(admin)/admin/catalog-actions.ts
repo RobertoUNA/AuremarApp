@@ -4,7 +4,12 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireAdminSession } from '@/core/auth/session';
 import { STANDARD_CR_VAT_BPS } from '@/core/money';
-import { createCatalogService, DuplicateSkuError } from '@/modules/catalog';
+import {
+  createCatalogService,
+  DuplicateSkuError,
+  DuplicateTaxonomyCodeError,
+  TaxonomyNotFoundError,
+} from '@/modules/catalog';
 import {
   createInventoryService,
   InsufficientStockError,
@@ -23,6 +28,7 @@ const saveProductFormSchema = z.object({
   sku: z.string().trim().min(2, 'Ingresa un SKU válido (mín. 2 caracteres).'),
   name: z.string().trim().min(2, 'Ingresa el nombre del producto.'),
   categoryCode: z.string().trim().min(1, 'Selecciona una línea.'),
+  productTypeCode: z.string().trim().optional(),
   presentation: z.string().trim().optional(),
   description: z.string().trim().optional(),
   currency: z.enum(['CRC', 'USD']).default('CRC'),
@@ -41,9 +47,18 @@ const adjustStockFormSchema = z.object({
   reason: z.string().trim().min(3, 'Describe brevemente el motivo del movimiento.'),
 });
 
+const createTaxonomyFormSchema = z.object({
+  groupKey: z.enum(['collection', 'product_type']),
+  code: z.string().trim().min(2, 'El código debe tener al menos 2 caracteres.'),
+  label: z.string().trim().min(2, 'El nombre visible debe tener al menos 2 caracteres.'),
+  description: z.string().trim().optional(),
+});
+
 function formatActionError(error: unknown, fallback: string): string {
   if (
     error instanceof DuplicateSkuError ||
+    error instanceof DuplicateTaxonomyCodeError ||
+    error instanceof TaxonomyNotFoundError ||
     error instanceof InsufficientStockError ||
     error instanceof NoStockChangeError
   ) {
@@ -69,6 +84,9 @@ export async function saveProductAction(
     sku: formData.get('sku'),
     name: formData.get('name'),
     categoryCode: formData.get('categoryCode'),
+    productTypeCode: formData.get('productTypeCode')
+      ? String(formData.get('productTypeCode'))
+      : undefined,
     presentation: formData.get('presentation') ? String(formData.get('presentation')) : undefined,
     description: formData.get('description') ? String(formData.get('description')) : undefined,
     currency: formData.get('currency') ?? 'CRC',
@@ -96,6 +114,7 @@ export async function saveProductAction(
         sku: parsed.data.sku,
         name: parsed.data.name,
         categoryCode: parsed.data.categoryCode,
+        productTypeCode: parsed.data.productTypeCode || null,
         presentation: parsed.data.presentation || null,
         description: parsed.data.description || null,
         currency: parsed.data.currency,
@@ -111,6 +130,7 @@ export async function saveProductAction(
         sku: parsed.data.sku,
         name: parsed.data.name,
         categoryCode: parsed.data.categoryCode,
+        productTypeCode: parsed.data.productTypeCode || null,
         presentation: parsed.data.presentation || null,
         description: parsed.data.description || null,
         currency: parsed.data.currency,
@@ -125,7 +145,7 @@ export async function saveProductAction(
       });
     }
 
-    revalidatePath('/admin');
+    revalidatePath('/admin', 'layout');
     return { ok: true, error: null, completedAt: Date.now() };
   } catch (error) {
     return {
@@ -165,7 +185,7 @@ export async function adjustProductStockAction(
       userId: session.user.id,
     });
 
-    revalidatePath('/admin');
+    revalidatePath('/admin', 'layout');
     return { ok: true, error: null, completedAt: Date.now() };
   } catch (error) {
     return {
@@ -183,4 +203,53 @@ export async function getProductMovementsAction(
   const inventoryService = createInventoryService();
   const movements = await inventoryService.listProductMovements(safeId, 25);
   return movements.map(toInventoryMovementDto);
+}
+
+export async function createTaxonomyAction(
+  _prevState: FormActionResult,
+  formData: FormData,
+): Promise<FormActionResult> {
+  await requireAdminSession();
+
+  const parsed = createTaxonomyFormSchema.safeParse({
+    groupKey: formData.get('groupKey'),
+    code: formData.get('code'),
+    label: formData.get('label'),
+    description: formData.get('description') ? String(formData.get('description')) : undefined,
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Revisa los datos del catálogo.',
+    };
+  }
+
+  try {
+    const catalogService = createCatalogService();
+    await catalogService.createTaxonomy({
+      groupKey: parsed.data.groupKey,
+      code: parsed.data.code,
+      label: parsed.data.label,
+      description: parsed.data.description || null,
+    });
+
+    revalidatePath('/admin', 'layout');
+    return { ok: true, error: null, completedAt: Date.now() };
+  } catch (error) {
+    return {
+      ok: false,
+      error: formatActionError(error, 'No fue posible crear el registro de catálogo.'),
+    };
+  }
+}
+
+export async function toggleTaxonomyAction(formData: FormData): Promise<void> {
+  await requireAdminSession();
+  const id = z.string().uuid().parse(formData.get('id'));
+  const nextActive = formData.get('nextActive') === 'true';
+
+  const catalogService = createCatalogService();
+  await catalogService.toggleTaxonomyStatus(id, nextActive);
+  revalidatePath('/admin', 'layout');
 }

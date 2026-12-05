@@ -4,12 +4,42 @@ export type ProductStatus = 'active' | 'draft' | 'archived';
 
 export type PriceInputMode = 'gross_vat_included' | 'net_plus_vat';
 
+export type TaxonomyGroupKey = 'collection' | 'product_type';
+
+export interface CatalogTaxonomyRecord {
+  readonly id: string;
+  readonly groupKey: TaxonomyGroupKey;
+  readonly code: string;
+  readonly label: string;
+  readonly description: string | null;
+  readonly active: boolean;
+  readonly sortOrder: number;
+  readonly createdAt: Date;
+}
+
+export interface CreateTaxonomyInput {
+  readonly groupKey: TaxonomyGroupKey;
+  readonly code: string;
+  readonly label: string;
+  readonly description?: string | null;
+  readonly sortOrder?: number;
+}
+
+export interface SeedTaxonomyInput {
+  readonly groupKey: TaxonomyGroupKey;
+  readonly code: string;
+  readonly label: string;
+  readonly description?: string | null;
+  readonly sortOrder?: number;
+}
+
 export interface ProductRecord {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
   readonly description: string | null;
   readonly categoryCode: string;
+  readonly productTypeCode: string | null;
   readonly presentation: string | null;
   readonly imageUrl: string | null;
   readonly currency: CurrencyCode;
@@ -32,6 +62,7 @@ export interface CreateProductInput {
   readonly name: string;
   readonly description?: string | null;
   readonly categoryCode: string;
+  readonly productTypeCode?: string | null;
   readonly presentation?: string | null;
   readonly imageUrl?: string | null;
   readonly currency?: CurrencyCode;
@@ -51,6 +82,7 @@ export interface UpdateProductInput {
   readonly name: string;
   readonly description?: string | null;
   readonly categoryCode: string;
+  readonly productTypeCode?: string | null;
   readonly presentation?: string | null;
   readonly imageUrl?: string | null;
   readonly currency?: CurrencyCode;
@@ -65,6 +97,7 @@ export interface UpdateProductInput {
 export interface ListProductsFilter {
   readonly search?: string;
   readonly categoryCode?: string;
+  readonly productTypeCode?: string;
   readonly status?: ProductStatus;
   readonly publishedOnly?: boolean;
   readonly inStockOnly?: boolean;
@@ -81,5 +114,20 @@ export class ProductNotFoundError extends Error {
   constructor(productId: string) {
     super(`No se encontró el producto solicitado (${productId}).`);
     this.name = 'ProductNotFoundError';
+  }
+}
+
+export class DuplicateTaxonomyCodeError extends Error {
+  constructor(groupKey: TaxonomyGroupKey, code: string) {
+    const groupName = groupKey === 'collection' ? 'línea' : 'tipo de producto';
+    super(`Ya existe un registro de ${groupName} con el código "${code}".`);
+    this.name = 'DuplicateTaxonomyCodeError';
+  }
+}
+
+export class TaxonomyNotFoundError extends Error {
+  constructor(taxonomyId: string) {
+    super(`No se encontró la categoría o línea solicitada (${taxonomyId}).`);
+    this.name = 'TaxonomyNotFoundError';
   }
 }

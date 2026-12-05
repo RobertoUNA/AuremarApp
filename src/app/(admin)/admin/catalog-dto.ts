@@ -5,7 +5,12 @@ import {
   minorToMajorString,
   type CurrencyCode,
 } from '@/core/money';
-import type { ProductRecord, ProductStatus } from '@/modules/catalog/types';
+import type {
+  CatalogTaxonomyRecord,
+  ProductRecord,
+  ProductStatus,
+  TaxonomyGroupKey,
+} from '@/modules/catalog/types';
 import { getStockHealthStatus } from '@/modules/inventory/service';
 import type {
   InventoryMovementRecord,
@@ -19,11 +24,13 @@ export interface ProductAdminDto {
   readonly name: string;
   readonly description: string;
   readonly categoryCode: string;
+  readonly productTypeCode: string;
   readonly presentation: string;
   readonly currency: CurrencyCode;
   readonly priceNetFormatted: string;
   readonly priceVatFormatted: string;
   readonly priceGrossFormatted: string;
+  readonly priceGrossMinorString: string;
   readonly referenceAltCurrency: CurrencyCode;
   readonly referenceAltGrossFormatted: string;
   readonly priceGrossMajor: string;
@@ -33,6 +40,15 @@ export interface ProductAdminDto {
   readonly stockStatus: StockHealthStatus;
   readonly status: ProductStatus;
   readonly published: boolean;
+}
+
+export interface CatalogTaxonomyDto {
+  readonly id: string;
+  readonly groupKey: TaxonomyGroupKey;
+  readonly code: string;
+  readonly label: string;
+  readonly description: string;
+  readonly active: boolean;
 }
 
 export interface InventoryMovementDto {
@@ -82,11 +98,13 @@ export function toProductAdminDto(
     name: product.name,
     description: product.description ?? '',
     categoryCode: product.categoryCode,
+    productTypeCode: product.productTypeCode ?? '',
     presentation: product.presentation ?? '',
     currency: product.currency,
     priceNetFormatted: formatMoney(product.priceNetMinor, product.currency),
     priceVatFormatted: formatMoney(product.priceVatMinor, product.currency),
     priceGrossFormatted: formatMoney(product.priceGrossMinor, product.currency),
+    priceGrossMinorString: product.priceGrossMinor.toString(),
     referenceAltCurrency: altCurrency,
     referenceAltGrossFormatted: formatMoney(altGrossMinor, altCurrency),
     priceGrossMajor: minorToMajorString(product.priceGrossMinor),
@@ -96,6 +114,17 @@ export function toProductAdminDto(
     stockStatus: getStockHealthStatus(product.stockQuantity, product.minStockAlert),
     status: product.status,
     published: product.published,
+  };
+}
+
+export function toCatalogTaxonomyDto(taxonomy: CatalogTaxonomyRecord): CatalogTaxonomyDto {
+  return {
+    id: taxonomy.id,
+    groupKey: taxonomy.groupKey,
+    code: taxonomy.code,
+    label: taxonomy.label,
+    description: taxonomy.description ?? '',
+    active: taxonomy.active,
   };
 }
 
