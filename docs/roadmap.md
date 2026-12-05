@@ -16,8 +16,8 @@ Este plan ordena la construcción incremental de **AuremarApp** asegurando costo
   - Utilidades con pruebas unitarias BDD (`Vitest`) para conversión exacta, congelamiento de tipo de cambio por transacción y desglose del **13% de IVA**.
 
 ### Fase 1.2 · Catálogo e Inventario de Producto Terminado
-- [ ] Módulo `modules/catalog`: CRUD de productos terminados (SKUs, líneas `BODY`/`HOME`/`MEN`/`ACCESORIOS`, precios en `CRC`/`USD` con IVA 13%, estado activo/borrador y visibilidad futura para tienda).
-- [ ] Módulo `modules/inventory`:
+- [x] Módulo `modules/catalog`: CRUD de productos terminados (SKUs, líneas `BODY`/`HOME`/`MEN`/`ACCESORIOS`, precios en `CRC`/`USD` con IVA 13%, estado activo/borrador y visibilidad futura para tienda).
+- [x] Módulo `modules/inventory`:
   - Vista editorial limpia de existencias en vivo (inspirada en Opción A de la guía de estilos).
   - Ajustes manuales auditados (mermas, regalos/muestras, conteo físico) y alertas de stock bajo.
 
