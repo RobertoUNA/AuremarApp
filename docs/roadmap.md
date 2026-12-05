@@ -9,9 +9,9 @@ Este plan ordena la construcción incremental de **AuremarApp** asegurando costo
 **Objetivo:** Poner en manos de Auremar una aplicación web privada (usable en local y desplegada con login privado para pruebas reales desde PC o móvil) que controle de punta a punta sus compras de producto terminado, existencias, ventas y utilidad en Costa Rica (`CRC ₡` / `USD $`).
 
 ### Fase 1.1 · Cimientos, Base de Datos y Motor Monetario CR
-- [ ] Inicializar aplicación **Next.js (App Router, TypeScript estricto, `standalone`)** + Tailwind conectado al sistema de tokens en 3 capas (**Ruta 5 · Berry & Milkshake + Sage**).
-- [ ] Configurar **PostgreSQL + `Drizzle ORM`** (ejecutable en Docker local y en nube gratuita Neon/Supabase) y autenticación privada con **`Better Auth`**.
-- [ ] Construir `core/money` + `modules/exchange-rate`:
+- [x] Inicializar aplicación **Next.js (App Router, TypeScript estricto, `standalone`)** + Tailwind conectado al sistema de tokens en 3 capas (**Ruta 5 · Berry & Milkshake + Sage**).
+- [x] Configurar **PostgreSQL + `Drizzle ORM`** (ejecutable en Docker local y en nube gratuita Neon/Supabase) y autenticación privada con **`Better Auth`**.
+- [x] Construir `core/money` + `modules/exchange-rate`:
   - Sincronización automática con API Hacienda CR / BCCR (`CRC` ↔ `USD`) + caché en BD + fallback manual.
   - Utilidades con pruebas unitarias BDD (`Vitest`) para conversión exacta, congelamiento de tipo de cambio por transacción y desglose del **13% de IVA**.
 

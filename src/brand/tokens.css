@@ -1,0 +1,86 @@
+/* ==========================================================================
+   SISTEMA DE TOKENS EN 3 CAPAS (Guía de Estilos Oficial — Ruta 5)
+   - Paleta base: Ruta 5 · Berry & Milkshake + Detalle Sage (#829672)
+   - Tipografía: Opción A (desacoplada vía variables inyectadas en src/brand/fonts.ts)
+   - Botones: Opción B (Cápsula Island rounded-full)
+   - Inputs: Opción A (Contorno Preciso 1px + doble anillo de foco)
+   - Badges: Opción A (Pastel Semántico AA)
+   - Panel Admin: Opción A (Tabla Editorial Operativa Limpia)
+   ========================================================================== */
+
+:root {
+  /* CAPA 1: PRIMITIVES */
+  --raw-rotten-cherry: #2F020C;
+  --raw-berry:         #420D19;
+  --raw-smoothie:      #741E31;
+  --raw-milkshake:     #F6BAD6;
+  --raw-sorbet:        #F1D3DF;
+  --raw-sage:          #829672;
+  --raw-snow-blush:    #FCF8FA;
+
+  /* Neutros estructurales */
+  --raw-white:         #FFFFFF;
+  --raw-admin-canvas:  #FCFBFC;
+  --raw-muted-berry:   #6B575E;
+  --raw-border:        #EADCE2;
+  --raw-border-strong: #D5BFC8;
+
+  /* Semánticos exclusivos de sistema */
+  --sys-success-bg:     #E7F4EC;
+  --sys-success-fg:     #165B36;
+  --sys-success-border: #B7DFC7;
+
+  --sys-warning-bg:     #FEF3C7;
+  --sys-warning-fg:     #854D0E;
+  --sys-warning-border: #F6D58E;
+
+  --sys-danger-bg:      #FEE2E2;
+  --sys-danger-fg:      #B91C1C;
+  --sys-danger-border:  #F8B4B4;
+
+  /* Tipografía Opción A (sujeta a cambios vía tokens sin tocar módulos) */
+  --font-display: var(--raw-font-display), Georgia, 'Times New Roman', serif;
+  --font-sans:    var(--raw-font-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:    var(--raw-font-mono), ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Radios y Movimiento */
+  --radius-pill:  9999px;
+  --radius-input: 0.5rem;
+  --radius-card:  0.75rem;
+  --radius-panel: 1rem;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer:     cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast:   160ms;
+  --duration-normal: 240ms;
+  --duration-drawer: 340ms;
+
+  /* CAPA 2: SEMANTIC TOKENS */
+  --color-primary:        var(--raw-berry);
+  --color-primary-fg:     var(--raw-white);
+  --color-secondary:      var(--raw-smoothie);
+  --color-secondary-fg:   var(--raw-white);
+  --color-ink:            var(--raw-rotten-cherry);
+  --color-accent:         var(--raw-milkshake);
+  --color-accent-fg:      var(--raw-rotten-cherry);
+  --color-soft:           var(--raw-sorbet);
+  --color-soft-fg:        var(--raw-berry);
+  --color-botanical:      var(--raw-sage);
+  --color-botanical-fg:   var(--raw-rotten-cherry);
+  --color-botanical-soft: #ECF0E8;
+  --color-botanical-deep: #3E4D33;
+  --color-canvas:         var(--raw-snow-blush);
+  --color-admin-bg:       var(--raw-admin-canvas);
+  --color-surface:        var(--raw-white);
+  --color-muted:          var(--raw-muted-berry);
+  --color-border:         var(--raw-border);
+  --color-border-strong:  var(--raw-border-strong);
+
+  /* CAPA 3: COMPONENT TOKENS */
+  --btn-radius:     var(--radius-pill);
+  --input-radius:   var(--radius-input);
+  --card-radius:    var(--radius-card);
+  --panel-radius:   var(--radius-panel);
+  --drawer-width:   420px;
+  --header-height:  72px;
+}

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "../brand/tokens.css";
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-fg: var(--color-primary-fg);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-fg: var(--color-secondary-fg);
+  --color-ink: var(--color-ink);
+  --color-accent: var(--color-accent);
+  --color-accent-fg: var(--color-accent-fg);
+  --color-soft: var(--color-soft);
+  --color-soft-fg: var(--color-soft-fg);
+  --color-botanical: var(--color-botanical);
+  --color-botanical-fg: var(--color-botanical-fg);
+  --color-botanical-soft: var(--color-botanical-soft);
+  --color-botanical-deep: var(--color-botanical-deep);
+  --color-canvas: var(--color-canvas);
+  --color-admin-bg: var(--color-admin-bg);
+  --color-surface: var(--color-surface);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+
+  --color-success-bg: var(--sys-success-bg);
+  --color-success-fg: var(--sys-success-fg);
+  --color-success-border: var(--sys-success-border);
+  --color-warning-bg: var(--sys-warning-bg);
+  --color-warning-fg: var(--sys-warning-fg);
+  --color-warning-border: var(--sys-warning-border);
+  --color-danger-bg: var(--sys-danger-bg);
+  --color-danger-fg: var(--sys-danger-fg);
+  --color-danger-border: var(--sys-danger-border);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-btn: var(--btn-radius);
+  --radius-input: var(--input-radius);
+  --radius-card: var(--card-radius);
+  --radius-panel: var(--panel-radius);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botón Opción B · Cápsula Island */
+.btn-island {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--btn-radius);
+  padding: 0.625rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: transform var(--duration-fast) var(--ease-out-strong),
+    background-color var(--duration-fast) var(--ease-out-strong),
+    border-color var(--duration-fast) var(--ease-out-strong);
+  cursor: pointer;
+}
+
+.btn-island:active {
+  transform: scale(0.98);
+}
+
+.btn-island-primary {
+  background-color: var(--color-primary);
+  color: var(--color-primary-fg);
+  border: 1px solid var(--color-primary);
+}
+
+.btn-island-primary:hover {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+.btn-island-soft {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+}
+
+.btn-island-soft:hover {
+  background-color: var(--color-soft);
+}
+
+/* Input Opción A · Contorno Preciso 1px + doble anillo de foco */
+.input-precise {
+  width: 100%;
+  border-radius: var(--input-radius);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0.55rem 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out-strong),
+    box-shadow var(--duration-fast) var(--ease-out-strong);
+}
+
+.input-precise:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
+}
+
+/* Badges Opción A · Pastel Semántico AA */
+.badge-semantic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--btn-radius);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badge-success {
+  background-color: var(--sys-success-bg);
+  color: var(--sys-success-fg);
+  border-color: var(--sys-success-border);
+}
+
+.badge-warning {
+  background-color: var(--sys-warning-bg);
+  color: var(--sys-warning-fg);
+  border-color: var(--sys-warning-border);
+}
+
+.badge-botanical {
+  background-color: var(--color-botanical-soft);
+  color: var(--color-botanical-deep);
+  border-color: var(--color-botanical);
+}
