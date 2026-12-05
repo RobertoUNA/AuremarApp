@@ -22,6 +22,7 @@ export interface ProductAdminDto {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly brand: string;
   readonly description: string;
   readonly categoryCode: string;
   readonly productTypeCode: string;
@@ -34,6 +35,8 @@ export interface ProductAdminDto {
   readonly referenceAltCurrency: CurrencyCode;
   readonly referenceAltGrossFormatted: string;
   readonly priceGrossMajor: string;
+  readonly lastUnitCostCrcFormatted: string | null;
+  readonly avgUnitCostCrcFormatted: string | null;
   readonly vatRateBps: number;
   readonly stockQuantity: number;
   readonly minStockAlert: number;
@@ -96,6 +99,7 @@ export function toProductAdminDto(
     id: product.id,
     sku: product.sku,
     name: product.name,
+    brand: product.brand ?? '',
     description: product.description ?? '',
     categoryCode: product.categoryCode,
     productTypeCode: product.productTypeCode ?? '',
@@ -108,6 +112,14 @@ export function toProductAdminDto(
     referenceAltCurrency: altCurrency,
     referenceAltGrossFormatted: formatMoney(altGrossMinor, altCurrency),
     priceGrossMajor: minorToMajorString(product.priceGrossMinor),
+    lastUnitCostCrcFormatted:
+      product.lastUnitCostCrcMinor > 0n
+        ? formatMoney(product.lastUnitCostCrcMinor, 'CRC')
+        : null,
+    avgUnitCostCrcFormatted:
+      product.avgUnitCostCrcMinor > 0n
+        ? formatMoney(product.avgUnitCostCrcMinor, 'CRC')
+        : null,
     vatRateBps: product.vatRateBps,
     stockQuantity: product.stockQuantity,
     minStockAlert: product.minStockAlert,

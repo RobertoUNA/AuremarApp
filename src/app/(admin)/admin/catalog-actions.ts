@@ -27,6 +27,7 @@ const saveProductFormSchema = z.object({
   id: z.string().trim().optional(),
   sku: z.string().trim().min(2, 'Ingresa un SKU válido (mín. 2 caracteres).'),
   name: z.string().trim().min(2, 'Ingresa el nombre del producto.'),
+  brand: z.string().trim().optional(),
   categoryCode: z.string().trim().min(1, 'Selecciona una línea.'),
   productTypeCode: z.string().trim().optional(),
   presentation: z.string().trim().optional(),
@@ -83,6 +84,7 @@ export async function saveProductAction(
     id: formData.get('id') ? String(formData.get('id')) : undefined,
     sku: formData.get('sku'),
     name: formData.get('name'),
+    brand: formData.get('brand') ? String(formData.get('brand')) : undefined,
     categoryCode: formData.get('categoryCode'),
     productTypeCode: formData.get('productTypeCode')
       ? String(formData.get('productTypeCode'))
@@ -113,6 +115,7 @@ export async function saveProductAction(
         id: parsed.data.id,
         sku: parsed.data.sku,
         name: parsed.data.name,
+        brand: parsed.data.brand || null,
         categoryCode: parsed.data.categoryCode,
         productTypeCode: parsed.data.productTypeCode || null,
         presentation: parsed.data.presentation || null,
@@ -129,6 +132,7 @@ export async function saveProductAction(
       await catalogService.createProduct({
         sku: parsed.data.sku,
         name: parsed.data.name,
+        brand: parsed.data.brand || null,
         categoryCode: parsed.data.categoryCode,
         productTypeCode: parsed.data.productTypeCode || null,
         presentation: parsed.data.presentation || null,

@@ -4,7 +4,9 @@ import {
   createInMemoryCatalogStore,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
+  formatPresentation,
   InMemoryCatalogRepository,
+  parsePresentation,
 } from '@/modules/catalog';
 
 describe('Feature: Finished-Goods Product Catalog & 13% VAT Pricing', () => {
@@ -210,5 +212,41 @@ describe('Feature: Finished-Goods Product Catalog & 13% VAT Pricing', () => {
 
     const activeTypes = await service.listTaxonomies('product_type', { activeOnly: true });
     expect(activeTypes.map((t) => t.code)).toEqual(['COLONIA']);
+  });
+
+  it('Given product brand and ml/oz presentations, When formatted, parsed, and searched, Then brand and combined ml/oz work cleanly', async () => {
+    expect(formatPresentation({ mode: 'ml', mlValue: '100' })).toBe('100 ml');
+    expect(formatPresentation({ mode: 'oz', ozValue: '3.4' })).toBe('3.4 oz');
+    expect(formatPresentation({ mode: 'both', mlValue: '236', ozValue: '8' })).toBe('236 ml / 8 oz');
+    expect(formatPresentation({ mode: 'other', otherValue: '220 g' })).toBe('220 g');
+
+    expect(parsePresentation('236 ml / 8 oz')).toEqual({
+      mode: 'both',
+      mlValue: '236',
+      ozValue: '8',
+      otherValue: '',
+    });
+    expect(parsePresentation('3.4 oz')).toEqual({
+      mode: 'oz',
+      mlValue: '',
+      ozValue: '3.4',
+      otherValue: '',
+    });
+
+    const service = new CatalogService(new InMemoryCatalogRepository());
+    const created = await service.createProduct({
+      sku: 'SKU-BR-01',
+      name: 'Body Mist Vainilla',
+      brand: 'Sol Botanical',
+      categoryCode: 'BODY',
+      presentation: formatPresentation({ mode: 'both', mlValue: '236', ozValue: '8' }),
+      priceMajor: '13500',
+    });
+
+    expect(created.brand).toBe('Sol Botanical');
+    expect(created.presentation).toBe('236 ml / 8 oz');
+
+    const byBrand = await service.listProducts({ search: 'sol botanical' });
+    expect(byBrand.map((p) => p.sku)).toEqual(['SKU-BR-01']);
   });
 });

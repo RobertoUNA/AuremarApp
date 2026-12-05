@@ -73,6 +73,9 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Link href="/admin/compras" className="btn-island btn-island-soft">
+            Registrar compra
+          </Link>
           <Link href="/admin/catalogo" className="btn-island btn-island-primary">
             Gestionar catálogo
           </Link>

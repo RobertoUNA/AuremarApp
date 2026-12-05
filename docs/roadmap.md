@@ -24,7 +24,7 @@ Este plan ordena la construcción incremental de **AuremarApp** asegurando costo
   - Vista editorial limpia de existencias en vivo (Opción A), **Droplists personalizados (`CustomSelect`)**, **Modo Oscuro** gobernado por tokens CSS y ajustes manuales auditados.
 
 ### Fase 1.3 · Compras Ágiles (Sin Proveedores)
-- [ ] Módulo `modules/purchases` con `features.suppliers = false`:
+- [x] Módulo `modules/purchases` con `features.suppliers = false`:
   - Registro directo de entradas de mercadería enfocadas en el **costo final pagado** (`CRC` o `USD` convertido y congelado al tipo de cambio del día) + actualización automática de stock y último costo / costo promedio.
   - Campos opcionales preparados para escalabilidad: impuesto informativo (ej. `7%` o `13%`), número de comprobante y `raw_metadata` pensado para conectar después carga de Excel, XML Hacienda CR o lectura OCR.
 
