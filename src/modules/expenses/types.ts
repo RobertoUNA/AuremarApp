@@ -6,7 +6,11 @@ export type ExpenseCategory =
   | 'shipping'
   | 'marketing'
   | 'platform'
+  | 'royalties'
   | 'other';
+
+/** Gastos aceptan ademas 'other' (p. ej. gastos importados de una factura sin metodo de pago). */
+export type ExpensePaymentMethod = PaymentMethod | 'other';
 
 export interface ExpenseRecord {
   readonly id: string;
@@ -17,7 +21,7 @@ export interface ExpenseRecord {
   readonly exchangeRateUsed: string;
   readonly amountOriginalMinor: MinorUnits;
   readonly amountCrcMinor: MinorUnits;
-  readonly paymentMethod: PaymentMethod;
+  readonly paymentMethod: ExpensePaymentMethod;
   readonly receiptRef: string | null;
   readonly notes: string | null;
   readonly createdByUserId: string | null;
@@ -31,7 +35,7 @@ export interface RecordExpenseInput {
   readonly currency: CurrencyCode;
   readonly exchangeRateUsed: MajorAmountInput;
   readonly amountMajor: MajorAmountInput;
-  readonly paymentMethod?: PaymentMethod;
+  readonly paymentMethod?: ExpensePaymentMethod;
   readonly receiptRef?: string | null;
   readonly notes?: string | null;
   readonly createdByUserId?: string | null;

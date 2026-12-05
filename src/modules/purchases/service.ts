@@ -11,6 +11,7 @@ import {
   type ResolvedPurchaseLinePersistence,
 } from './repository';
 import type { PurchaseRecord, PurchasesSummary, RecordPurchaseInput } from './types';
+import { DuplicateInvoiceError } from './types';
 
 const purchaseItemInputSchema = z.object({
   productId: z.string().uuid('Selecciona un producto válido.'),
@@ -30,7 +31,7 @@ const recordPurchaseSchema = z.object({
     .string()
     .trim()
     .max(120)
-    .transform((val) => (val ? val : null))
+    .transform((val) => (val ? val.replace(/\s+/g, ' ') : null))
     .nullable()
     .optional(),
   sourceChannel: z.enum(['manual', 'excel', 'xml_hacienda', 'ocr']).default('manual'),
@@ -51,6 +52,9 @@ export class PurchaseService {
 
   async recordPurchase(input: RecordPurchaseInput): Promise<PurchaseRecord> {
     const parsed = recordPurchaseSchema.parse(input);
+    if (parsed.sourceDocumentRef && (await this.repository.invoiceRefExists(parsed.sourceDocumentRef))) {
+      throw new DuplicateInvoiceError(parsed.sourceDocumentRef);
+    }
     const { formatted: frozenRate } = normalizeExchangeRate(parsed.exchangeRateUsed);
 
     let totalPaidOriginalMinor = 0n;

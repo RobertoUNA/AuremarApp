@@ -52,6 +52,7 @@ describe('Feature: Operating Expenses & Real Net Profit Calculation', () => {
           shipping: 0n,
           marketing: 1_000_000n,
           platform: 0n,
+          royalties: 0n,
           other: 0n,
         },
       },

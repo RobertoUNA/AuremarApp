@@ -104,6 +104,7 @@ export function ExpensesWorkspace({
             { value: 'shipping', label: 'Envíos / Mensajería' },
             { value: 'marketing', label: 'Pauta / Marketing' },
             { value: 'platform', label: 'Plataforma / Herramientas' },
+    { value: 'royalties', label: 'Regalías' },
             { value: 'other', label: 'Otros gastos' },
           ]}
           ariaLabel="Filtrar por categoría de gasto"

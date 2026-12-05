@@ -10,7 +10,7 @@ import type {
 
 const recordExpenseSchema = z.object({
   expenseDate: z.date().optional(),
-  category: z.enum(['packaging', 'shipping', 'marketing', 'platform', 'other']),
+  category: z.enum(['packaging', 'shipping', 'marketing', 'platform', 'royalties', 'other']),
   description: z
     .string()
     .trim()
@@ -20,7 +20,7 @@ const recordExpenseSchema = z.object({
   exchangeRateUsed: z.union([z.string().trim().min(1), z.number().finite().positive()]),
   amountMajor: z.union([z.string().trim().min(1), z.number().finite().positive()]),
   paymentMethod: z
-    .enum(['sinpe_movil', 'bank_transfer', 'cash', 'card'])
+    .enum(['sinpe_movil', 'bank_transfer', 'cash', 'card', 'other'])
     .default('sinpe_movil'),
   receiptRef: z
     .string()

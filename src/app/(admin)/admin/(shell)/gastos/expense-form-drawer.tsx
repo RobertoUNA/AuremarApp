@@ -71,6 +71,7 @@ function ExpenseFormInner({
               { value: 'shipping', label: 'Envíos (Correos de CR / mensajería)' },
               { value: 'marketing', label: 'Pauta / Marketing digital' },
               { value: 'platform', label: 'Plataforma / Dominio / Herramientas' },
+      { value: 'royalties', label: 'Regalías' },
               { value: 'other', label: 'Otros gastos operativos' },
             ]}
             ariaLabel="Categoría de gasto"
