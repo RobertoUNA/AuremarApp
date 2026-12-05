@@ -11,3 +11,5 @@ export * from './domain/resolution';
 export * from './repository';
 export * from './unit-of-work';
 export * from './service';
+export * from './parsers/spreadsheet';
+export * from './parsers/template-generator';
