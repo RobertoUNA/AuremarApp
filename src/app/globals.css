@@ -150,3 +150,15 @@
   color: var(--color-botanical-deep);
   border-color: var(--color-botanical);
 }
+
+.badge-danger {
+  background-color: var(--sys-danger-bg);
+  color: var(--sys-danger-fg);
+  border-color: var(--sys-danger-border);
+}
+
+.badge-neutral {
+  background-color: var(--color-soft);
+  color: var(--color-soft-fg);
+  border-color: var(--color-border);
+}
