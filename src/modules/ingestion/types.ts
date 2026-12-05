@@ -53,6 +53,8 @@ export interface ImportRepository {
   listBatches(limit?: number): Promise<ImportBatchView[]>;
   hasBatchWithFileSha(fileSha256: string): Promise<boolean>;
   saveLine(line: ImportLineView): Promise<void>;
+  /** Guarda los campos de cabecera (y estado/issues) de una factura del lote. */
+  saveInvoice(invoice: ImportInvoiceView): Promise<void>;
   setInvoiceStatus(
     invoiceId: string,
     status: InvoiceViewStatus,

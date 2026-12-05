@@ -22,6 +22,7 @@ export interface ProductAdminDto {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string;
   readonly brand: string;
   readonly description: string;
   readonly categoryCode: string;
@@ -99,6 +100,7 @@ export function toProductAdminDto(
     id: product.id,
     sku: product.sku,
     name: product.name,
+    barcode: product.barcode ?? '',
     brand: product.brand ?? '',
     description: product.description ?? '',
     categoryCode: product.categoryCode,

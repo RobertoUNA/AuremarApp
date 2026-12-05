@@ -71,6 +71,8 @@ export interface RawRecord {
   /** Número de fila en el archivo (1 = encabezado). */
   readonly rowNumber: number;
   readonly values: Partial<Record<TemplateColumn, Cell>>;
+  /** Avisos no bloqueantes detectados al adaptar layouts de factura. */
+  readonly notices?: readonly string[];
 }
 
 export interface RecordsResult {

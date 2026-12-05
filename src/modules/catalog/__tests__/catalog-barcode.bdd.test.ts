@@ -73,4 +73,39 @@ describe('Feature: Código de barras en producto', () => {
     const found = await service.listProducts({ search: '7501031311309' });
     expect(found).toHaveLength(1);
   });
+
+  it('Given productos sin SKU con el mismo nombre y distinto barcode, When se crean, Then el SKU se genera automáticamente diferenciado por barcode', async () => {
+    const service = setup();
+    const first = await service.createProduct({
+      ...baseProduct,
+      name: 'Body Mist Vainilla',
+      barcode: '7501031311309',
+    });
+    const second = await service.createProduct({
+      ...baseProduct,
+      name: 'Body Mist Vainilla',
+      barcode: '4006381333931',
+    });
+
+    expect(first.sku).toBe('BODY-MIST-VAINILLA-1309');
+    expect(second.sku).toBe('BODY-MIST-VAINILLA-3931');
+    expect(first.sku).not.toBe(second.sku);
+  });
+
+  it('Given un producto existente, When se actualiza con SKU vacío, Then conserva su SKU actual', async () => {
+    const service = setup();
+    const created = await service.createProduct({
+      ...baseProduct,
+      name: 'Vela Cítrica',
+      barcode: '7501031311309',
+    });
+    const updated = await service.updateProduct({
+      ...baseProduct,
+      id: created.id,
+      sku: '',
+      name: 'Vela Cítrica 200g',
+      barcode: '7501031311309',
+    });
+    expect(updated.sku).toBe(created.sku);
+  });
 });

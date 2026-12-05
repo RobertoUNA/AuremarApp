@@ -106,6 +106,9 @@ export default async function AdminDashboardPage({
           <Link href="/admin/compras" className="btn-island btn-island-soft">
             Registrar compra
           </Link>
+          <Link href="/admin/importaciones" className="btn-island btn-island-soft">
+            Importar facturas
+          </Link>
           <Link href="/admin/gastos" className="btn-island btn-island-soft">
             Registrar gasto
           </Link>
@@ -286,6 +289,15 @@ export default async function AdminDashboardPage({
               Compras
               <p className="mt-0.5 text-xs font-normal text-muted">
                 Costo final pagado y recálculo de costo promedio
+              </p>
+            </Link>
+            <Link
+              href="/admin/importaciones"
+              className="rounded-[var(--input-radius)] border border-border bg-admin-bg px-4 py-3 text-sm font-medium text-ink hover:border-border-strong"
+            >
+              Importaciones
+              <p className="mt-0.5 text-xs font-normal text-muted">
+                Carga masiva de facturas Excel/CSV con revisión por lote
               </p>
             </Link>
             <Link

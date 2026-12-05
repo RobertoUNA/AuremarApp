@@ -69,6 +69,17 @@ const navItems = [
     ),
   },
   {
+    href: '/admin/importaciones',
+    label: 'Importaciones',
+    exact: false,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="M7 10l5 5 5-5M12 15V3" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/catalogos',
     label: 'Catálogos y Tipos',
     exact: false,
@@ -129,7 +140,7 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
         <div className="mt-6 rounded-[var(--card-radius)] border border-border bg-admin-bg p-3.5 text-xs text-muted">
           <p className="font-semibold text-ink">Etapa 1 operativa</p>
           <p className="mt-1 leading-relaxed">
-            Catálogo, Compras, Ventas (IVA 13%), Gastos y Utilidad activos.
+            Catálogo, Compras, Importaciones, Ventas (IVA 13%), Gastos y Utilidad activos.
           </p>
         </div>
       </div>

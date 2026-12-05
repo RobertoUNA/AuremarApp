@@ -168,13 +168,13 @@ export function parseBoolean(input: string | number | boolean | null | undefined
   return fail(`"${input}" debe ser "si" o "no".`);
 }
 
-/** Código de barras: solo dígitos, EAN-8/UPC-A/EAN-13/GTIN-14. Vacío = null. */
+/** Código de barras: solo dígitos, entre 8 y 14 (EAN-8/UPC-A/EAN-13/GTIN-14 y códigos internos). Vacío = null. */
 export function parseBarcode(input: string | number | null | undefined): ParseResult<string | null> {
   if (input === null || input === undefined) return ok(null);
   const text = (typeof input === 'number' ? String(input) : input).trim().replace(/[\s-]/g, '');
   if (text === '') return ok(null);
-  if (!/^\d+$/.test(text) || ![8, 12, 13, 14].includes(text.length)) {
-    return fail('El código de barras debe tener 8, 12, 13 o 14 dígitos.');
+  if (!/^\d{8,14}$/.test(text)) {
+    return fail('El código de barras debe tener entre 8 y 14 dígitos.');
   }
   return ok(text);
 }

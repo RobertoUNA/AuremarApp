@@ -194,6 +194,15 @@ export class InMemoryImportRepository implements ImportRepository {
     }
   }
 
+  async saveInvoice(invoice: ImportInvoiceView): Promise<void> {
+    const batch = this.batches.get(invoice.batchId);
+    if (!batch) return;
+    this.update(batch.id, (current) => ({
+      ...current,
+      invoices: current.invoices.map((item) => (item.id === invoice.id ? invoice : item)),
+    }));
+  }
+
   async setInvoiceStatus(
     invoiceId: string,
     status: InvoiceViewStatus,
@@ -483,6 +492,24 @@ export class DrizzleImportRepository implements ImportRepository {
         expenseId: line.expenseId,
       })
       .where(eq(importLines.id, line.id));
+  }
+
+  async saveInvoice(invoice: ImportInvoiceView): Promise<void> {
+    await this.database
+      .update(importInvoices)
+      .set({
+        invoiceNumber: invoice.invoiceNumber,
+        invoiceNumberNormalized: invoice.invoiceNumberNormalized,
+        invoiceDate: invoice.invoiceDate,
+        supplierName: invoice.supplierName,
+        currency: invoice.currency,
+        exchangeRateUsed: invoice.exchangeRateUsed,
+        declaredTotalMinor: invoice.declaredTotalMinor,
+        computedTotalMinor: invoice.computedTotalMinor,
+        status: invoice.status,
+        issues: invoice.issues,
+      })
+      .where(eq(importInvoices.id, invoice.id));
   }
 
   async setInvoiceStatus(

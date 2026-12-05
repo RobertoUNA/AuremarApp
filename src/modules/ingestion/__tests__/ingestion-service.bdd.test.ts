@@ -315,4 +315,171 @@ describe('Feature: Importación de compras por lotes', () => {
       }),
     ).rejects.toBeInstanceOf(DuplicateInvoiceError);
   });
+
+  it('Given una factura en borrador, When edito la cabecera, Then se actualizan fecha, proveedor, total y cuadre', async () => {
+    const { batch } = await ctx.stage([
+      { ...base, numero_factura: 'F-20', producto: 'Crema Aloe', cantidad: '2', costo_unitario: '5000' },
+    ]);
+    const invoice = batch.invoices[0]!;
+    const updated = await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'F-20B',
+      invoiceDate: '2026-11-30',
+      supplierName: 'Proveedor Nuevo',
+      currency: 'CRC',
+      exchangeRateUsed: '',
+      declaredTotalMajor: '9000.00',
+    });
+
+    expect(updated).toMatchObject({
+      invoiceNumber: 'F-20B',
+      invoiceNumberNormalized: 'F-20B',
+      supplierName: 'Proveedor Nuevo',
+      currency: 'CRC',
+      exchangeRateUsed: '1.0000',
+      declaredTotalMinor: 900_000n,
+      computedTotalMinor: 1_000_000n,
+      status: 'staged',
+    });
+    expect(updated.invoiceDate.toISOString().slice(0, 10)).toBe('2026-11-30');
+    expect(updated.issues.some((issue) => issue.code === 'cuadre')).toBe(true);
+
+    const refreshed = await ctx.service.getBatch(batch.id);
+    expect(refreshed.invoices[0]!.invoiceNumber).toBe('F-20B');
+  });
+
+  it('Given dos facturas en el lote, When repito el número, Then se rechaza', async () => {
+    const { batch } = await ctx.stage([
+      { ...base, numero_factura: 'F-21', producto: 'Crema Aloe', cantidad: '1', costo_unitario: '5000' },
+      { ...base, numero_factura: 'F-22', producto: 'Vela Lavanda', cantidad: '1', costo_unitario: '10000' },
+    ]);
+    const second = batch.invoices.find((invoice) => invoice.invoiceNumber === 'F-22')!;
+    await expect(
+      ctx.service.updateInvoiceHeader(batch.id, second.id, {
+        invoiceNumber: 'F-21',
+        invoiceDate: '2026-11-05',
+        supplierName: null,
+        currency: 'CRC',
+        exchangeRateUsed: null,
+        declaredTotalMajor: null,
+      }),
+    ).rejects.toThrow(/Ya existe otra factura/);
+  });
+
+  it('Given una factura ya registrada en compras, When edito el número a esa, Then queda bloqueada y al corregir vuelve a pendiente', async () => {
+    const { batch } = await ctx.stage([
+      { ...base, numero_factura: 'F-23', producto: 'Crema Aloe', cantidad: '1', costo_unitario: '5000' },
+    ]);
+    const invoice = batch.invoices[0]!;
+    const duplicated = await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'OLD-1',
+      invoiceDate: '2026-11-05',
+      supplierName: null,
+      currency: 'CRC',
+      exchangeRateUsed: null,
+      declaredTotalMajor: null,
+    });
+    expect(duplicated.status).toBe('blocked_duplicate');
+    expect(duplicated.issues.some((issue) => issue.code === 'factura_duplicada')).toBe(true);
+
+    const fixed = await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'F-23',
+      invoiceDate: '2026-11-05',
+      supplierName: null,
+      currency: 'CRC',
+      exchangeRateUsed: null,
+      declaredTotalMajor: null,
+    });
+    expect(fixed.status).toBe('staged');
+    expect(fixed.issues.some((issue) => issue.code === 'factura_duplicada')).toBe(false);
+  });
+
+  it('Given una factura excluida, When edito la cabecera, Then sigue excluida', async () => {
+    const { batch } = await ctx.stage([
+      { ...base, numero_factura: 'F-24', producto: 'Crema Aloe', cantidad: '1', costo_unitario: '5000' },
+    ]);
+    const invoice = batch.invoices[0]!;
+    await ctx.service.setInvoiceExcluded(batch.id, invoice.id, true);
+    const updated = await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'F-24B',
+      invoiceDate: '2026-11-05',
+      supplierName: null,
+      currency: 'CRC',
+      exchangeRateUsed: null,
+      declaredTotalMajor: null,
+    });
+    expect(updated.status).toBe('excluded');
+  });
+
+  it('Given una factura en CRC, When la cambio a USD sin tipo de cambio, Then usa el vigente y luego CRC vuelve a 1', async () => {
+    const { batch } = await ctx.stage([
+      { ...base, numero_factura: 'F-25', producto: 'Crema Aloe', cantidad: '1', costo_unitario: '5000' },
+    ]);
+    const invoice = batch.invoices[0]!;
+    const usd = await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'F-25',
+      invoiceDate: '2026-11-05',
+      supplierName: null,
+      currency: 'USD',
+      exchangeRateUsed: '',
+      declaredTotalMajor: null,
+    });
+    expect(usd.currency).toBe('USD');
+    expect(usd.exchangeRateUsed).toBe('510.0000');
+
+    const crc = await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'F-25',
+      invoiceDate: '2026-11-05',
+      supplierName: null,
+      currency: 'CRC',
+      exchangeRateUsed: '999',
+      declaredTotalMajor: null,
+    });
+    expect(crc.currency).toBe('CRC');
+    expect(crc.exchangeRateUsed).toBe('1.0000');
+  });
+
+  it('Given una factura USD, When cambio el tipo de cambio, Then se recalcula la alerta de precio', async () => {
+    const { batch } = await ctx.stage([
+      {
+        ...base, moneda: 'USD', numero_factura: 'F-26',
+        producto: 'Vela Lavanda', cantidad: '1', costo_unitario: '10',
+      },
+    ]);
+    const invoice = batch.invoices[0]!;
+    const initial = invoice.lines[0]!.priceAlert!;
+    expect(initial.diffBps).toBe(-4900);
+
+    await ctx.service.acknowledgeAlert(batch.id, invoice.lines[0]!.id, true);
+    await ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+      invoiceNumber: 'F-26',
+      invoiceDate: '2026-11-05',
+      supplierName: null,
+      currency: 'USD',
+      exchangeRateUsed: '2000',
+      declaredTotalMajor: null,
+    });
+
+    const refreshed = await ctx.service.getBatch(batch.id);
+    const line = refreshed.invoices[0]!.lines[0]!;
+    expect(line.priceAlert?.diffBps).toBe(10000);
+    expect(line.alertAcknowledged).toBe(false);
+  });
+
+  it('Given un lote confirmado, When edito la cabecera, Then se rechaza', async () => {
+    const { batch } = await ctx.stage([
+      { ...base, numero_factura: 'F-27', producto: 'Crema Aloe', cantidad: '1', costo_unitario: '5000' },
+    ]);
+    const invoice = batch.invoices[0]!;
+    await ctx.service.confirmBatch(batch.id);
+    await expect(
+      ctx.service.updateInvoiceHeader(batch.id, invoice.id, {
+        invoiceNumber: 'F-27B',
+        invoiceDate: '2026-11-05',
+        supplierName: null,
+        currency: 'CRC',
+        exchangeRateUsed: null,
+        declaredTotalMajor: null,
+      }),
+    ).rejects.toThrow(/ya fue confirmada|no se puede editar/);
+  });
 });

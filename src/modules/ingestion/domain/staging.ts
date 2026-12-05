@@ -1,4 +1,5 @@
 import { convertMoney, normalizeExchangeRate, toMinorUnits, type CurrencyCode, type MinorUnits } from '@/core/money';
+import { generateProductSku } from '@/modules/catalog/sku';
 import { computeLineCost } from './cost';
 import { matchProduct, type CatalogCandidate, type MatchMethod, type MatchSuggestion } from './match';
 import {
@@ -186,16 +187,12 @@ function resolveTaxonomy(value: string | null, options: readonly TaxonomyOption[
   return hit?.code ?? null;
 }
 
-export function suggestSku(name: string, taken: Set<string>): string {
-  const base = normalizeText(name).toUpperCase().replace(/ /g, '-').slice(0, 24).replace(/-+$/g, '') || 'PROD';
-  let candidate = base.length >= 2 ? base : `${base}0`;
-  let counter = 2;
-  while (taken.has(candidate)) {
-    candidate = `${base}-${counter}`;
-    counter += 1;
-  }
-  taken.add(candidate);
-  return candidate;
+/**
+ * Sugiere un SKU legible a partir del nombre y, si hay código de barras,
+ * agrega sus últimos 4 dígitos para distinguir productos homónimos.
+ */
+export function suggestSku(name: string, taken: Set<string>, barcode?: string | null): string {
+  return generateProductSku(name, taken, barcode);
 }
 
 interface ParsedRow {
@@ -399,6 +396,11 @@ export function buildStaging(records: readonly RawRecord[], context: StagingCont
       });
     }
 
+    const notices = [...new Set(rows.flatMap((row) => row.record.notices ?? []))];
+    for (const notice of notices) {
+      invoiceIssues.push({ severity: 'warning', code: 'aviso_archivo', message: notice });
+    }
+
     let rate = '1.0000';
     if (head.currency === 'USD') {
       if (!context.usdExchangeRate) {
@@ -489,7 +491,7 @@ export function buildStaging(records: readonly RawRecord[], context: StagingCont
           const draftKey = row.barcode ?? normalizeText(row.productName);
           let sku = newProductSkuByKey.get(draftKey);
           if (!sku) {
-            sku = suggestSku(row.productName, takenSkus);
+            sku = suggestSku(row.productName, takenSkus, row.barcode);
             newProductSkuByKey.set(draftKey, sku);
           } else {
             issues.push({

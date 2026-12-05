@@ -306,7 +306,12 @@ export function CatalogInventoryWorkspace({
                     </td>
 
                     <td className="tabular-nums px-4 py-3.5 text-xs font-medium text-ink">
-                      {product.sku}
+                      <div>{product.sku}</div>
+                      {product.barcode && (
+                        <div className="mt-0.5 text-[11px] font-normal text-muted">
+                          {product.barcode}
+                        </div>
+                      )}
                     </td>
 
                     <td className="px-4 py-3.5 text-xs">

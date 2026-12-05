@@ -1,9 +1,9 @@
-import { convertMoney, minorToMajorString, type MinorUnits } from '@/core/money';
+import { convertMoney, minorToMajorString, normalizeExchangeRate, toMinorUnits, type MinorUnits } from '@/core/money';
 import { CatalogService, DrizzleCatalogRepository } from '@/modules/catalog';
 import { createExchangeRateService } from '@/modules/exchange-rate';
 import { DuplicateInvoiceError } from '@/modules/purchases/types';
 import { matchProduct, type MatchResult } from './domain/match';
-import { normalizeInvoiceNumber, normalizeText, parseDecimal } from './domain/normalize';
+import { normalizeInvoiceNumber, normalizeText, parseDate, parseDecimal } from './domain/normalize';
 import { computePriceAlert } from './domain/price-alert';
 import { batchReadiness, type BatchReadiness } from './domain/resolution';
 import {
@@ -17,7 +17,7 @@ import {
   type StagingIssue,
   type StagingProduct,
 } from './domain/staging';
-import type { RawRecord } from './domain/template';
+import type { Cell, RawRecord, TemplateColumn } from './domain/template';
 import { DrizzleImportRepository } from './repository';
 import {
   ImportBatchNotFoundError,
@@ -28,6 +28,7 @@ import {
   type ImportInvoiceView,
   type ImportLineView,
   type ImportRepository,
+  type InvoiceViewStatus,
 } from './types';
 import { DrizzleUnitOfWork, type UnitOfWork } from './unit-of-work';
 
@@ -78,10 +79,43 @@ export interface LineContext {
   readonly line: ImportLineView;
 }
 
+export interface InvoiceHeaderPatch {
+  readonly invoiceNumber: string;
+  /** Fecha en formato AAAA-MM-DD. */
+  readonly invoiceDate: string;
+  readonly supplierName: string | null;
+  readonly currency: 'CRC' | 'USD';
+  /** Tipo de cambio CRC por USD; vacío = usar el vigente. */
+  readonly exchangeRateUsed: string | null;
+  /** Total declarado por el proveedor en unidades mayores; vacío = sin total. */
+  readonly declaredTotalMajor: string | null;
+}
+
 function cellText(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   const text = value instanceof Date ? value.toISOString() : String(value).trim();
   return text === '' ? null : text;
+}
+
+/** Normaliza la fecha cruda para que `parseDate` la acepte (Date, AAAA-MM-DD o ISO). */
+function rawDateForReset(value: Cell): Cell {
+  if (typeof value === 'string') {
+    const match = /^(\d{4}-\d{2}-\d{2})T/.exec(value.trim());
+    if (match) return match[1];
+  }
+  return value;
+}
+
+function rawForReset(
+  raw: Partial<Record<TemplateColumn, Cell>>,
+  invoice: ImportInvoiceView,
+): Partial<Record<TemplateColumn, Cell>> {
+  return {
+    ...raw,
+    numero_factura: invoice.invoiceNumber,
+    fecha: rawDateForReset(raw.fecha),
+    moneda: invoice.currency,
+  };
 }
 
 export class IngestionService {
@@ -231,7 +265,7 @@ export class IngestionService {
 
     const current: NewProductDraft = line.newProductDraft ?? {
       key: sharedKey,
-      sku: suggestSku(line.productNameRaw, new Set(taken)),
+      sku: suggestSku(line.productNameRaw, new Set(taken), line.barcode),
       name: line.productNameRaw,
       brand: null,
       presentation: null,
@@ -273,13 +307,18 @@ export class IngestionService {
       throw new ImportBatchStateError(`La categoría "${patch.productTypeCode}" no existe.`);
     }
 
-    const sku = (patch.sku ?? current.sku).trim().toUpperCase();
-    if (taken.has(sku)) throw new ImportBatchStateError(`El SKU "${sku}" ya está en uso.`);
+    const name = (patch.name ?? current.name).trim();
+    let sku = (patch.sku ?? current.sku).trim().toUpperCase();
+    if (sku === '') {
+      sku = suggestSku(name, new Set(taken), line.barcode);
+    } else if (taken.has(sku)) {
+      throw new ImportBatchStateError(`El SKU "${sku}" ya está en uso.`);
+    }
 
     const draft: NewProductDraft = {
       key: current.key,
       sku,
-      name: (patch.name ?? current.name).trim(),
+      name,
       brand: patch.brand === undefined ? current.brand : patch.brand?.trim() || null,
       presentation:
         patch.presentation === undefined ? current.presentation : patch.presentation?.trim() || null,
@@ -421,6 +460,179 @@ export class IngestionService {
       invoiceId,
       excluded ? 'excluded' : isDuplicate ? 'blocked_duplicate' : 'staged',
     );
+  }
+
+  /** Corrige la cabecera de una factura en borrador (número, fecha, proveedor, moneda, TC, total). */
+  async updateInvoiceHeader(
+    batchId: string,
+    invoiceId: string,
+    patch: InvoiceHeaderPatch,
+  ): Promise<ImportInvoiceView> {
+    const batch = await this.getBatch(batchId);
+    if (batch.status !== 'draft') throw new ImportBatchStateError('El lote ya no se puede editar.');
+    const invoice = batch.invoices.find((item) => item.id === invoiceId);
+    if (!invoice) throw new ImportBatchStateError('No se encontró la factura en el lote.');
+    if (invoice.status === 'confirmed') throw new ImportBatchStateError('La factura ya fue confirmada.');
+
+    const invoiceNumber = patch.invoiceNumber.trim();
+    if (invoiceNumber === '') throw new ImportBatchStateError('El número de factura es obligatorio.');
+    const normalized = normalizeInvoiceNumber(invoiceNumber);
+
+    const dateResult = parseDate(patch.invoiceDate);
+    if (!dateResult.ok) throw new ImportBatchStateError(`Fecha: ${dateResult.message}`);
+
+    if (patch.currency !== 'CRC' && patch.currency !== 'USD') {
+      throw new ImportBatchStateError('La moneda debe ser CRC o USD.');
+    }
+
+    let exchangeRate: string;
+    if (patch.currency === 'CRC') {
+      exchangeRate = normalizeExchangeRate('1').formatted;
+    } else {
+      const rawRate = patch.exchangeRateUsed?.trim() ?? '';
+      const rateSource = rawRate === '' ? await this.deps.getUsdRate() : rawRate;
+      if (!rateSource) {
+        throw new ImportBatchStateError('No hay tipo de cambio disponible para facturas en USD.');
+      }
+      exchangeRate = normalizeExchangeRate(rateSource).formatted;
+    }
+
+    let declaredTotalMinor: MinorUnits | null = null;
+    const declaredRaw = patch.declaredTotalMajor?.trim() ?? '';
+    if (declaredRaw !== '') {
+      const parsed = parseDecimal(declaredRaw);
+      if (!parsed.ok) throw new ImportBatchStateError(`Total declarado: ${parsed.message}`);
+      if (parsed.value.startsWith('-')) {
+        throw new ImportBatchStateError('El total declarado no puede ser negativo.');
+      }
+      declaredTotalMinor = toMinorUnits(parsed.value, patch.currency);
+    }
+
+    if (
+      batch.invoices.some(
+        (item) => item.id !== invoiceId && item.invoiceNumberNormalized === normalized,
+      )
+    ) {
+      throw new ImportBatchStateError(`Ya existe otra factura "${invoiceNumber}" en este lote.`);
+    }
+
+    const known = await this.deps.repository.listKnownInvoiceRefs([normalized]);
+    const duplicate = known.has(normalized);
+
+    const supplierName = patch.supplierName?.trim() ? patch.supplierName.trim() : null;
+
+    const issues: StagingIssue[] = invoice.issues.filter(
+      (issue) =>
+        issue.code !== 'factura_duplicada' &&
+        issue.code !== 'cuadre' &&
+        issue.code !== 'sin_tipo_cambio' &&
+        issue.code !== 'cabecera_inconsistente',
+    );
+    if (duplicate) {
+      issues.push({
+        severity: 'error',
+        code: 'factura_duplicada',
+        message: `La factura ${invoiceNumber} ya fue registrada.`,
+      });
+    }
+    if (declaredTotalMinor !== null && declaredTotalMinor !== invoice.computedTotalMinor) {
+      issues.push({
+        severity: 'warning',
+        code: 'cuadre',
+        message: `El total declarado (${declaredTotalMinor}) no coincide con el calculado (${invoice.computedTotalMinor}) en céntimos.`,
+      });
+    }
+
+    const status: InvoiceViewStatus =
+      invoice.status === 'excluded' ? 'excluded' : duplicate ? 'blocked_duplicate' : 'staged';
+
+    const updated: ImportInvoiceView = {
+      ...invoice,
+      invoiceNumber,
+      invoiceNumberNormalized: normalized,
+      invoiceDate: dateResult.value,
+      supplierName,
+      currency: patch.currency,
+      exchangeRateUsed: exchangeRate,
+      declaredTotalMinor,
+      status,
+      issues,
+    };
+    await this.deps.repository.saveInvoice(updated);
+
+    if (invoice.currency !== patch.currency || invoice.exchangeRateUsed !== exchangeRate) {
+      const products = await this.deps.repository.listStagingProducts();
+      const byId = new Map(products.map((product) => [product.id, product]));
+      for (const line of invoice.lines) {
+        if (line.destination !== 'inventory' || !line.productId) continue;
+        const product = byId.get(line.productId);
+        if (!product) continue;
+        const unitCrc = convertMoney(line.unitTotalMinor, patch.currency, 'CRC', exchangeRate);
+        const alert = computePriceAlert({
+          currentUnitCostCrcMinor: unitCrc,
+          lastUnitCostCrcMinor: product.lastUnitCostCrcMinor,
+          minHistoryCrcMinor: product.minHistoryCrcMinor,
+          maxHistoryCrcMinor: product.maxHistoryCrcMinor,
+        });
+        const lineIssues = line.issues.filter((issue) => issue.code !== 'precio_distinto');
+        if (alert) {
+          lineIssues.push({ severity: 'error', code: 'precio_distinto', message: alert.message });
+        }
+        await this.deps.repository.saveLine({
+          ...line,
+          priceAlert: alert,
+          alertAcknowledged: false,
+          issues: lineIssues,
+        });
+      }
+    }
+
+    const refreshed = await this.getBatch(batchId);
+    const result = refreshed.invoices.find((item) => item.id === invoiceId);
+    if (!result) throw new ImportBatchStateError('No se encontró la factura actualizada.');
+    return result;
+  }
+
+  /** Revierte una línea a su estado original del archivo, sin descartar la factura. */
+  async resetLine(batchId: string, lineId: string): Promise<ImportLineView> {
+    const { invoice, line } = await this.requireLine(batchId, lineId);
+
+    const [products, collections, productTypes] = await Promise.all([
+      this.deps.repository.listStagingProducts(),
+      this.deps.catalog.listTaxonomies('collection', { activeOnly: true }),
+      this.deps.catalog.listTaxonomies('product_type', { activeOnly: true }),
+    ]);
+
+    const rebuilt = buildStaging(
+      [{ rowNumber: line.rowNumber, values: rawForReset(line.raw, invoice) }],
+      {
+        products,
+        existingInvoiceRefs: new Set(),
+        collections: collections.map(({ code, label }) => ({ code, label })),
+        productTypes: productTypes.map(({ code, label }) => ({ code, label })),
+        usdExchangeRate: invoice.exchangeRateUsed,
+      },
+    );
+    const original = rebuilt.invoices[0]?.lines[0];
+    if (!original) {
+      const detail = rebuilt.rowErrors[0];
+      throw new ImportBatchStateError(
+        detail
+          ? `No se pudo revertir la línea: ${detail.message}`
+          : 'No se pudo revertir la línea a su estado original.',
+      );
+    }
+
+    const updated: ImportLineView = {
+      ...original,
+      id: line.id,
+      invoiceId: line.invoiceId,
+      raw: line.raw,
+      alertAcknowledged: false,
+      expenseId: null,
+    };
+    await this.deps.repository.saveLine(updated);
+    return updated;
   }
 
   async discardBatch(batchId: string): Promise<void> {

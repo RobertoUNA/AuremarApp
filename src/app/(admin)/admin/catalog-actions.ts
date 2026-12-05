@@ -6,6 +6,7 @@ import { requireAdminSession } from '@/core/auth/session';
 import { STANDARD_CR_VAT_BPS } from '@/core/money';
 import {
   createCatalogService,
+  DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
   TaxonomyNotFoundError,
@@ -25,8 +26,9 @@ export interface FormActionResult {
 
 const saveProductFormSchema = z.object({
   id: z.string().trim().optional(),
-  sku: z.string().trim().min(2, 'Ingresa un SKU válido (mín. 2 caracteres).'),
+  sku: z.string().trim().optional(),
   name: z.string().trim().min(2, 'Ingresa el nombre del producto.'),
+  barcode: z.string().trim().optional(),
   brand: z.string().trim().optional(),
   categoryCode: z.string().trim().min(1, 'Selecciona una línea.'),
   productTypeCode: z.string().trim().optional(),
@@ -58,6 +60,7 @@ const createTaxonomyFormSchema = z.object({
 function formatActionError(error: unknown, fallback: string): string {
   if (
     error instanceof DuplicateSkuError ||
+    error instanceof DuplicateBarcodeError ||
     error instanceof DuplicateTaxonomyCodeError ||
     error instanceof TaxonomyNotFoundError ||
     error instanceof InsufficientStockError ||
@@ -82,8 +85,9 @@ export async function saveProductAction(
 
   const parsed = saveProductFormSchema.safeParse({
     id: formData.get('id') ? String(formData.get('id')) : undefined,
-    sku: formData.get('sku'),
+    sku: formData.get('sku') ? String(formData.get('sku')) : undefined,
     name: formData.get('name'),
+    barcode: formData.get('barcode') ? String(formData.get('barcode')) : undefined,
     brand: formData.get('brand') ? String(formData.get('brand')) : undefined,
     categoryCode: formData.get('categoryCode'),
     productTypeCode: formData.get('productTypeCode')
@@ -115,6 +119,7 @@ export async function saveProductAction(
         id: parsed.data.id,
         sku: parsed.data.sku,
         name: parsed.data.name,
+        barcode: parsed.data.barcode || null,
         brand: parsed.data.brand || null,
         categoryCode: parsed.data.categoryCode,
         productTypeCode: parsed.data.productTypeCode || null,
@@ -132,6 +137,7 @@ export async function saveProductAction(
       await catalogService.createProduct({
         sku: parsed.data.sku,
         name: parsed.data.name,
+        barcode: parsed.data.barcode || null,
         brand: parsed.data.brand || null,
         categoryCode: parsed.data.categoryCode,
         productTypeCode: parsed.data.productTypeCode || null,

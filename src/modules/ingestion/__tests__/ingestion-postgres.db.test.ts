@@ -169,6 +169,62 @@ describe('Integración PostgreSQL: importación de compras por lotes', () => {
     });
   });
 
+  it('editar la cabecera persiste en PostgreSQL y respeta el número único del lote', async () => {
+    await inRolledBackTransaction(async (db) => {
+      const tag = uid();
+      const service = buildService(db);
+      const staged = await service.stageBatch({
+        sourceFilename: 'header.xlsx',
+        fileSha256: `sha-h-${tag}`,
+        records: records([
+          { ...base, numero_factura: `IH-${tag}-1`, producto: 'Gastos varios', destino: 'personal', cantidad: '1', costo_unitario: '1000' },
+          { ...base, numero_factura: `IH-${tag}-2`, producto: 'Gastos varios', destino: 'personal', cantidad: '1', costo_unitario: '1000' },
+        ]),
+      });
+      if (!staged.ok) throw new Error(JSON.stringify(staged.rowErrors));
+
+      const first = staged.batch.invoices.find((invoice) => invoice.invoiceNumber === `IH-${tag}-1`)!;
+      const updated = await service.updateInvoiceHeader(staged.batch.id, first.id, {
+        invoiceNumber: `IH-${tag}-1B`,
+        invoiceDate: '2026-12-01',
+        supplierName: 'Proveedor DB',
+        currency: 'USD',
+        exchangeRateUsed: '',
+        declaredTotalMajor: '10.00',
+      });
+      expect(updated).toMatchObject({
+        invoiceNumber: `IH-${tag}-1B`,
+        supplierName: 'Proveedor DB',
+        currency: 'USD',
+        exchangeRateUsed: '510.0000',
+        declaredTotalMinor: 1_000n,
+      });
+
+      const reloaded = await service.getBatch(staged.batch.id);
+      const persisted = reloaded.invoices.find((invoice) => invoice.id === first.id)!;
+      expect(persisted).toMatchObject({
+        invoiceNumber: `IH-${tag}-1B`,
+        supplierName: 'Proveedor DB',
+        currency: 'USD',
+        exchangeRateUsed: '510.0000',
+        declaredTotalMinor: 1_000n,
+      });
+      expect(persisted.invoiceDate.toISOString().slice(0, 10)).toBe('2026-12-01');
+
+      const second = staged.batch.invoices.find((invoice) => invoice.invoiceNumber === `IH-${tag}-2`)!;
+      await expect(
+        service.updateInvoiceHeader(staged.batch.id, second.id, {
+          invoiceNumber: `IH-${tag}-1B`,
+          invoiceDate: '2026-12-01',
+          supplierName: null,
+          currency: 'CRC',
+          exchangeRateUsed: null,
+          declaredTotalMajor: null,
+        }),
+      ).rejects.toThrow(/Ya existe otra factura/);
+    });
+  });
+
   it('el índice único rechaza una factura repetida aunque se salte el chequeo previo', async () => {
     await inRolledBackTransaction(async (db) => {
       const tag = uid();

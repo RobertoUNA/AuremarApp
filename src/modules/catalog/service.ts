@@ -9,6 +9,7 @@ import {
   type VatBreakdown,
 } from '@/core/money';
 import { DrizzleCatalogRepository, type CatalogRepository } from './repository';
+import { generateProductSku } from './sku';
 import {
   DuplicateBarcodeError,
   DuplicateSkuError,
@@ -26,14 +27,6 @@ import {
   type UpdateProductInput,
 } from './types';
 
-const skuSchema = z
-  .string()
-  .trim()
-  .transform((val) => val.toUpperCase())
-  .refine((val) => /^[A-Z0-9][A-Z0-9-_]{1,31}$/.test(val), {
-    message: 'El SKU debe tener entre 2 y 32 caracteres alfanuméricos (guiones o guion bajo).',
-  });
-
 const taxonomyCodeSchema = z
   .string()
   .trim()
@@ -50,15 +43,26 @@ const createTaxonomySchema = z.object({
   sortOrder: z.coerce.number().int().min(0).max(10_000).default(100),
 });
 
+const optionalSkuSchema = z
+  .string()
+  .trim()
+  .transform((val) => val.toUpperCase())
+  .refine((val) => val === '' || /^[A-Z0-9][A-Z0-9-_]{1,31}$/.test(val), {
+    message: 'El SKU debe tener entre 2 y 32 caracteres alfanuméricos (guiones o guion bajo).',
+  })
+  .transform((val) => (val ? val : null))
+  .nullable()
+  .optional();
+
 const baseProductSchema = z.object({
-  sku: skuSchema,
+  sku: optionalSkuSchema,
   name: z.string().trim().min(2, 'El nombre del producto debe tener al menos 2 caracteres.'),
   barcode: z
     .string()
     .trim()
     .transform((val) => val.replace(/[\s-]/g, ''))
-    .refine((val) => val === '' || /^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(val), {
-      message: 'El código de barras debe tener 8, 12, 13 o 14 dígitos.',
+    .refine((val) => val === '' || /^(\d{8,14})$/.test(val), {
+      message: 'El código de barras debe tener entre 8 y 14 dígitos.',
     })
     .transform((val) => (val ? val : null))
     .nullable()
@@ -145,9 +149,16 @@ export class CatalogService {
 
   async createProduct(input: CreateProductInput): Promise<ProductRecord> {
     const parsed = createProductSchema.parse(input);
-    const existingWithSku = await this.repository.findBySku(parsed.sku);
-    if (existingWithSku) {
-      throw new DuplicateSkuError(parsed.sku);
+    let resolvedSku = parsed.sku;
+    if (!resolvedSku) {
+      const existingProducts = await this.repository.list();
+      const taken = new Set(existingProducts.map((item) => item.sku.toUpperCase()));
+      resolvedSku = generateProductSku(parsed.name, taken, parsed.barcode);
+    } else {
+      const existingWithSku = await this.repository.findBySku(resolvedSku);
+      if (existingWithSku) {
+        throw new DuplicateSkuError(resolvedSku);
+      }
     }
     if (parsed.barcode) {
       const existingWithBarcode = await this.repository.findByBarcode(parsed.barcode);
@@ -165,7 +176,7 @@ export class CatalogService {
 
     return this.repository.create(
       {
-        sku: parsed.sku,
+        sku: resolvedSku,
         name: parsed.name,
         barcode: parsed.barcode ?? null,
         brand: parsed.brand ?? null,
@@ -201,9 +212,10 @@ export class CatalogService {
       throw new ProductNotFoundError(parsed.id);
     }
 
-    const existingWithSku = await this.repository.findBySku(parsed.sku);
+    const resolvedSku = parsed.sku || existing.sku;
+    const existingWithSku = await this.repository.findBySku(resolvedSku);
     if (existingWithSku && existingWithSku.id !== parsed.id) {
-      throw new DuplicateSkuError(parsed.sku);
+      throw new DuplicateSkuError(resolvedSku);
     }
     if (parsed.barcode) {
       const existingWithBarcode = await this.repository.findByBarcode(parsed.barcode);
@@ -220,7 +232,7 @@ export class CatalogService {
     });
 
     const updated = await this.repository.update(parsed.id, {
-      sku: parsed.sku,
+      sku: resolvedSku,
       name: parsed.name,
       barcode: parsed.barcode ?? null,
       brand: parsed.brand ?? null,
