@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: auremar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-auremar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auremar_dev_local}
+      POSTGRES_DB: ${POSTGRES_DB:-auremar_dev}
+      TZ: America/Costa_Rica
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - auremar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-auremar} -d ${POSTGRES_DB:-auremar_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  auremar_pgdata:
