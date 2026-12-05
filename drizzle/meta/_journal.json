@@ -36,6 +36,13 @@
       "when": 1796479243346,
       "tag": "0004_jittery_mac_gargan",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796490549572,
+      "tag": "0005_cool_killer_shrike",
+      "breakpoints": true
     }
   ]
 }

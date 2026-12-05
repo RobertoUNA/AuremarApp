@@ -5,3 +5,4 @@ export * from '@/modules/inventory/schema';
 export * from '@/modules/purchases/schema';
 export * from '@/modules/sales/schema';
 export * from '@/modules/expenses/schema';
+export * from '@/modules/ingestion/schema';
