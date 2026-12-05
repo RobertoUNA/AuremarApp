@@ -10,6 +10,7 @@ import {
   type ProductRow,
 } from './schema';
 import {
+  DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
   type CatalogTaxonomyRecord,
@@ -23,6 +24,7 @@ import {
 export interface CreateProductPersistenceData {
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string | null;
   readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
@@ -43,6 +45,7 @@ export interface CreateProductPersistenceData {
 export interface UpdateProductPersistenceData {
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string | null;
   readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
@@ -77,6 +80,7 @@ export interface CatalogRepository {
   list(filter?: ListProductsFilter): Promise<ProductRecord[]>;
   findById(id: string): Promise<ProductRecord | null>;
   findBySku(sku: string): Promise<ProductRecord | null>;
+  findByBarcode(barcode: string): Promise<ProductRecord | null>;
   create(
     data: CreateProductPersistenceData,
     initialMovement?: InitialStockMovementData,
@@ -101,6 +105,7 @@ export function mapProductRowToRecord(row: ProductRow): ProductRecord {
     id: row.id,
     sku: row.sku,
     name: row.name,
+    barcode: row.barcode,
     brand: row.brand,
     description: row.description,
     categoryCode: row.categoryCode,
@@ -156,6 +161,7 @@ function applyInMemoryFilter(
           item.name,
           item.brand ?? '',
           item.sku,
+          item.barcode ?? '',
           item.categoryCode,
           item.productTypeCode ?? '',
           item.presentation ?? '',
@@ -218,6 +224,15 @@ export class DrizzleCatalogRepository implements CatalogRepository {
     return row ? mapProductRowToRecord(row) : null;
   }
 
+  async findByBarcode(barcode: string): Promise<ProductRecord | null> {
+    const [row] = await this.database
+      .select()
+      .from(products)
+      .where(eq(products.barcode, barcode.trim()))
+      .limit(1);
+    return row ? mapProductRowToRecord(row) : null;
+  }
+
   async create(
     data: CreateProductPersistenceData,
     initialMovement?: InitialStockMovementData,
@@ -228,6 +243,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         .values({
           sku: data.sku,
           name: data.name,
+          barcode: data.barcode,
           brand: data.brand,
           description: data.description,
           categoryCode: data.categoryCode,
@@ -274,6 +290,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
       .set({
         sku: data.sku,
         name: data.name,
+        barcode: data.barcode,
         brand: data.brand,
         description: data.description,
         categoryCode: data.categoryCode,
@@ -425,6 +442,16 @@ export class InMemoryCatalogRepository implements CatalogRepository {
     return null;
   }
 
+  async findByBarcode(barcode: string): Promise<ProductRecord | null> {
+    const normalized = barcode.trim();
+    for (const item of this.store.products.values()) {
+      if (item.barcode === normalized) {
+        return item;
+      }
+    }
+    return null;
+  }
+
   async create(
     data: CreateProductPersistenceData,
     initialMovement?: InitialStockMovementData,
@@ -432,12 +459,16 @@ export class InMemoryCatalogRepository implements CatalogRepository {
     if (await this.findBySku(data.sku)) {
       throw new DuplicateSkuError(data.sku);
     }
+    if (data.barcode && (await this.findByBarcode(data.barcode))) {
+      throw new DuplicateBarcodeError(data.barcode);
+    }
 
     const now = new Date();
     const record: ProductRecord = {
       id: crypto.randomUUID(),
       sku: data.sku,
       name: data.name,
+      barcode: data.barcode,
       brand: data.brand,
       description: data.description,
       categoryCode: data.categoryCode,
@@ -490,6 +521,7 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       ...existing,
       sku: data.sku,
       name: data.name,
+      barcode: data.barcode,
       brand: data.brand,
       description: data.description,
       categoryCode: data.categoryCode,

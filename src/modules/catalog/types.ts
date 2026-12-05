@@ -37,6 +37,7 @@ export interface ProductRecord {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string | null;
   readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
@@ -61,6 +62,7 @@ export interface ProductRecord {
 export interface CreateProductInput {
   readonly sku: string;
   readonly name: string;
+  readonly barcode?: string | null;
   readonly brand?: string | null;
   readonly description?: string | null;
   readonly categoryCode: string;
@@ -82,6 +84,7 @@ export interface UpdateProductInput {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly barcode?: string | null;
   readonly brand?: string | null;
   readonly description?: string | null;
   readonly categoryCode: string;
@@ -104,6 +107,13 @@ export interface ListProductsFilter {
   readonly status?: ProductStatus;
   readonly publishedOnly?: boolean;
   readonly inStockOnly?: boolean;
+}
+
+export class DuplicateBarcodeError extends Error {
+  constructor(barcode: string) {
+    super(`Ya existe un producto registrado con el código de barras "${barcode}".`);
+    this.name = 'DuplicateBarcodeError';
+  }
 }
 
 export class DuplicateSkuError extends Error {

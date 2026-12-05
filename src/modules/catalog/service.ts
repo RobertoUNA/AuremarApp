@@ -10,6 +10,7 @@ import {
 } from '@/core/money';
 import { DrizzleCatalogRepository, type CatalogRepository } from './repository';
 import {
+  DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
   ProductNotFoundError,
@@ -52,6 +53,16 @@ const createTaxonomySchema = z.object({
 const baseProductSchema = z.object({
   sku: skuSchema,
   name: z.string().trim().min(2, 'El nombre del producto debe tener al menos 2 caracteres.'),
+  barcode: z
+    .string()
+    .trim()
+    .transform((val) => val.replace(/[\s-]/g, ''))
+    .refine((val) => val === '' || /^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(val), {
+      message: 'El código de barras debe tener 8, 12, 13 o 14 dígitos.',
+    })
+    .transform((val) => (val ? val : null))
+    .nullable()
+    .optional(),
   brand: z
     .string()
     .trim()
@@ -138,6 +149,12 @@ export class CatalogService {
     if (existingWithSku) {
       throw new DuplicateSkuError(parsed.sku);
     }
+    if (parsed.barcode) {
+      const existingWithBarcode = await this.repository.findByBarcode(parsed.barcode);
+      if (existingWithBarcode) {
+        throw new DuplicateBarcodeError(parsed.barcode);
+      }
+    }
 
     const breakdown = computeProductVatBreakdown({
       priceMajor: parsed.priceMajor,
@@ -150,6 +167,7 @@ export class CatalogService {
       {
         sku: parsed.sku,
         name: parsed.name,
+        barcode: parsed.barcode ?? null,
         brand: parsed.brand ?? null,
         description: parsed.description ?? null,
         categoryCode: parsed.categoryCode,
@@ -187,6 +205,12 @@ export class CatalogService {
     if (existingWithSku && existingWithSku.id !== parsed.id) {
       throw new DuplicateSkuError(parsed.sku);
     }
+    if (parsed.barcode) {
+      const existingWithBarcode = await this.repository.findByBarcode(parsed.barcode);
+      if (existingWithBarcode && existingWithBarcode.id !== parsed.id) {
+        throw new DuplicateBarcodeError(parsed.barcode);
+      }
+    }
 
     const breakdown = computeProductVatBreakdown({
       priceMajor: parsed.priceMajor,
@@ -198,6 +222,7 @@ export class CatalogService {
     const updated = await this.repository.update(parsed.id, {
       sku: parsed.sku,
       name: parsed.name,
+      barcode: parsed.barcode ?? null,
       brand: parsed.brand ?? null,
       description: parsed.description ?? null,
       categoryCode: parsed.categoryCode,
