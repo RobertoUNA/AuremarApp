@@ -48,6 +48,27 @@ const navItems = [
     ),
   },
   {
+    href: '/admin/ventas',
+    label: 'Ventas',
+    exact: false,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/gastos',
+    label: 'Gastos',
+    exact: false,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+        <path d="M8 7h8M8 11h8M8 15h5" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/catalogos',
     label: 'Catálogos y Tipos',
     exact: false,
@@ -106,9 +127,9 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
         </nav>
 
         <div className="mt-6 rounded-[var(--card-radius)] border border-border bg-admin-bg p-3.5 text-xs text-muted">
-          <p className="font-semibold text-ink">Próximos módulos</p>
+          <p className="font-semibold text-ink">Etapa 1 operativa</p>
           <p className="mt-1 leading-relaxed">
-            Ventas + IVA 13% y Gastos operativos (Fase 1.4).
+            Catálogo, Compras, Ventas (IVA 13%), Gastos y Utilidad activos.
           </p>
         </div>
       </div>

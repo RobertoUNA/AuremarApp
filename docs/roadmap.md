@@ -29,10 +29,10 @@ Este plan ordena la construcción incremental de **AuremarApp** asegurando costo
   - Campos opcionales preparados para escalabilidad: impuesto informativo (ej. `7%` o `13%`), número de comprobante y `raw_metadata` pensado para conectar después carga de Excel, XML Hacienda CR o lectura OCR.
 
 ### Fase 1.4 · Ventas Operativas, Gastos y Tablero de Utilidad
-- [ ] Módulo `modules/sales`:
+- [x] Módulo `modules/sales`:
   - Registro rápido de ventas cerradas por canales directos (Instagram, WhatsApp, entregas personales, ferias).
   - Descuento automático de inventario, visualización transparente de subtotal + **IVA 13%** + total en `₡` y `$`, y registro de método de pago (SINPE Móvil, transferencia, efectivo, tarjeta).
-- [ ] Módulo `modules/expenses` + Dashboard Administrativo:
+- [x] Módulo `modules/expenses` + Dashboard Administrativo:
   - Registro de gastos operativos (cajas/papelería de *unboxing*, envíos Correos de CR / mensajería, pauta).
   - Resumen ejecutivo por período: ventas brutas, IVA 13% recaudado, costo de mercadería vendida, gastos y utilidad real en colones y dólares.
 - [ ] Suite de pruebas de integración y E2E (`Playwright`) + despliegue privado protegido para validación real.
