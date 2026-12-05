@@ -1,0 +1,1 @@
+ALTER TABLE "import_invoices" ADD COLUMN "issues" jsonb DEFAULT '[]'::jsonb NOT NULL;

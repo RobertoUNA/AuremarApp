@@ -1,4 +1,5 @@
 export * from './schema';
+export * from './types';
 export * from './domain/normalize';
 export * from './domain/csv';
 export * from './domain/template';
@@ -6,3 +7,7 @@ export * from './domain/cost';
 export * from './domain/match';
 export * from './domain/price-alert';
 export * from './domain/staging';
+export * from './domain/resolution';
+export * from './repository';
+export * from './unit-of-work';
+export * from './service';

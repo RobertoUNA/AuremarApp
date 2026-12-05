@@ -13,7 +13,7 @@ export interface MatchInput {
   readonly name: string;
 }
 
-export type MatchMethod = 'barcode' | 'sku' | 'name_exact' | 'name_fuzzy';
+export type MatchMethod = 'barcode' | 'sku' | 'name_exact' | 'name_fuzzy' | 'manual';
 
 export interface MatchSuggestion {
   readonly productId: string;

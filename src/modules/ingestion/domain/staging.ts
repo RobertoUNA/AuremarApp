@@ -186,7 +186,7 @@ function resolveTaxonomy(value: string | null, options: readonly TaxonomyOption[
   return hit?.code ?? null;
 }
 
-function suggestSku(name: string, taken: Set<string>): string {
+export function suggestSku(name: string, taken: Set<string>): string {
   const base = normalizeText(name).toUpperCase().replace(/ /g, '-').slice(0, 24).replace(/-+$/g, '') || 'PROD';
   let candidate = base.length >= 2 ? base : `${base}0`;
   let counter = 2;

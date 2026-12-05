@@ -58,6 +58,7 @@ export const importInvoices = pgTable(
     computedTotalMinor: bigint('computed_total_minor', { mode: 'bigint' }).notNull(),
     status: text('status').notNull().default('staged'), // staged | blocked_duplicate | excluded | confirmed
     purchaseId: uuid('purchase_id'),
+    issues: jsonb('issues').notNull().default(sql`'[]'::jsonb`),
     notes: text('notes'),
   },
   (table) => [
@@ -95,6 +96,7 @@ export const importLines = pgTable(
     matchStatus: text('match_status').notNull().default('new'), // matched | new | needs_review
     matchMethod: text('match_method'), // barcode | sku | name_exact | name_fuzzy | manual
     productId: uuid('product_id'),
+    suggestions: jsonb('suggestions').notNull().default(sql`'[]'::jsonb`),
     newProductDraft: jsonb('new_product_draft'),
     priceAlert: jsonb('price_alert'),
     alertAcknowledged: boolean('alert_acknowledged').notNull().default(false),
