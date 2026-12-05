@@ -3,6 +3,7 @@ import {
   CatalogService,
   createInMemoryCatalogStore,
   DuplicateSkuError,
+  DuplicateTaxonomyCodeError,
   InMemoryCatalogRepository,
 } from '@/modules/catalog';
 
@@ -154,5 +155,60 @@ describe('Feature: Finished-Goods Product Catalog & 13% VAT Pricing', () => {
 
     const storefront = await service.listStorefrontCatalog();
     expect(storefront.map((p) => p.sku)).toEqual(['SKU-PUB-IN']);
+  });
+
+  it('Given dynamic catalog taxonomies, When seeded and extended with new types/collections, Then duplicates are blocked and products filter by productTypeCode', async () => {
+    const service = new CatalogService(new InMemoryCatalogRepository());
+
+    await service.ensureSeedTaxonomies([
+      { groupKey: 'collection', code: 'BODY', label: 'Línea Corporal', sortOrder: 0 },
+      { groupKey: 'product_type', code: 'COLONIA', label: 'Colonia / Fragancia', sortOrder: 0 },
+    ]);
+    // Idempotent second seed call should not fail or duplicate
+    await service.ensureSeedTaxonomies([
+      { groupKey: 'collection', code: 'BODY', label: 'Línea Corporal', sortOrder: 0 },
+      { groupKey: 'product_type', code: 'COLONIA', label: 'Colonia / Fragancia', sortOrder: 0 },
+    ]);
+
+    const serum = await service.createTaxonomy({
+      groupKey: 'product_type',
+      code: 'serum',
+      label: 'Sérum Facial',
+      description: 'Tratamientos concentrados',
+    });
+    expect(serum.code).toBe('SERUM');
+    expect(serum.active).toBe(true);
+
+    await expect(
+      service.createTaxonomy({
+        groupKey: 'product_type',
+        code: 'SERUM',
+        label: 'Duplicado',
+      }),
+    ).rejects.toThrow(DuplicateTaxonomyCodeError);
+
+    await service.createProduct({
+      sku: 'SKU-SER-01',
+      name: 'Sérum Nocturno',
+      categoryCode: 'BODY',
+      productTypeCode: 'serum',
+      priceMajor: '16500',
+    });
+    await service.createProduct({
+      sku: 'SKU-COL-01',
+      name: 'Colonia Cítrica',
+      categoryCode: 'BODY',
+      productTypeCode: 'COLONIA',
+      priceMajor: '12500',
+    });
+
+    const filtered = await service.listProducts({ productTypeCode: 'SERUM' });
+    expect(filtered.map((p) => p.sku)).toEqual(['SKU-SER-01']);
+
+    const toggled = await service.toggleTaxonomyStatus(serum.id, false);
+    expect(toggled.active).toBe(false);
+
+    const activeTypes = await service.listTaxonomies('product_type', { activeOnly: true });
+    expect(activeTypes.map((t) => t.code)).toEqual(['COLONIA']);
   });
 });

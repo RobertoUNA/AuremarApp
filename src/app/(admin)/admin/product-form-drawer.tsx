@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useEffect, useMemo, useState } from 'react';
-import { brandConfig } from '@/brand/config';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { Drawer } from '@/components/ui/drawer';
 import {
   calculateVatFromNet,
@@ -14,13 +15,15 @@ import {
 } from '@/core/money';
 import type { PriceInputMode, ProductStatus } from '@/modules/catalog/types';
 import { saveProductAction, type FormActionResult } from './catalog-actions';
-import type { ProductAdminDto } from './catalog-dto';
+import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
 
 interface ProductFormDrawerProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly product: ProductAdminDto | null;
   readonly exchangeSellRate: string;
+  readonly collections: readonly CatalogTaxonomyDto[];
+  readonly productTypes: readonly CatalogTaxonomyDto[];
 }
 
 const initialState: FormActionResult = { ok: false, error: null };
@@ -28,13 +31,23 @@ const initialState: FormActionResult = { ok: false, error: null };
 function ProductFormInner({
   product,
   exchangeSellRate,
+  collections,
+  productTypes,
   onClose,
 }: {
   readonly product: ProductAdminDto | null;
   readonly exchangeSellRate: string;
+  readonly collections: readonly CatalogTaxonomyDto[];
+  readonly productTypes: readonly CatalogTaxonomyDto[];
   readonly onClose: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(saveProductAction, initialState);
+  const [categoryCode, setCategoryCode] = useState<string>(
+    product?.categoryCode ?? collections[0]?.code ?? 'BODY',
+  );
+  const [productTypeCode, setProductTypeCode] = useState<string>(
+    product?.productTypeCode ?? '',
+  );
   const [currency, setCurrency] = useState<CurrencyCode>(product?.currency ?? 'CRC');
   const [priceMajor, setPriceMajor] = useState<string>(product?.priceGrossMajor ?? '');
   const [priceInputMode, setPriceInputMode] = useState<PriceInputMode>('gross_vat_included');
@@ -45,6 +58,26 @@ function ProductFormInner({
       onClose();
     }
   }, [state.ok, state.completedAt, onClose]);
+
+  const collectionOptions = useMemo(
+    () =>
+      collections.map((col) => ({
+        value: col.code,
+        label: col.label,
+      })),
+    [collections],
+  );
+
+  const productTypeOptions = useMemo(
+    () => [
+      { value: '', label: 'Sin tipo asignado' },
+      ...productTypes.map((type) => ({
+        value: type.code,
+        label: type.label,
+      })),
+    ],
+    [productTypes],
+  );
 
   const preview = useMemo(() => {
     const trimmed = priceMajor.trim();
@@ -119,33 +152,56 @@ function ProductFormInner({
           <label htmlFor="prod-category" className="block text-xs font-semibold text-muted">
             Línea / Colección
           </label>
-          <select
-            id="prod-category"
-            name="categoryCode"
-            defaultValue={product?.categoryCode ?? brandConfig.collections[0]?.code ?? 'BODY'}
-            className="input-precise mt-1"
-          >
-            {brandConfig.collections.map((collection) => (
-              <option key={collection.code} value={collection.code}>
-                {collection.label}
-              </option>
-            ))}
-          </select>
+          <div className="mt-1">
+            <CustomSelect
+              id="prod-category"
+              name="categoryCode"
+              value={categoryCode}
+              onChange={setCategoryCode}
+              options={collectionOptions}
+              ariaLabel="Línea o colección"
+            />
+          </div>
         </div>
 
         <div>
-          <label htmlFor="prod-presentation" className="block text-xs font-semibold text-muted">
-            Presentación
-          </label>
-          <input
-            id="prod-presentation"
-            name="presentation"
-            type="text"
-            defaultValue={product?.presentation ?? ''}
-            placeholder="Ej. 100 ml · 220 g"
-            className="input-precise mt-1"
-          />
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="prod-type" className="block text-xs font-semibold text-muted">
+              Categoría / Tipo
+            </label>
+            <Link
+              href="/admin/catalogos"
+              onClick={onClose}
+              className="text-[11px] font-semibold text-primary hover:underline"
+            >
+              + Nuevo
+            </Link>
+          </div>
+          <div className="mt-1">
+            <CustomSelect
+              id="prod-type"
+              name="productTypeCode"
+              value={productTypeCode}
+              onChange={setProductTypeCode}
+              options={productTypeOptions}
+              ariaLabel="Categoría o tipo de producto"
+            />
+          </div>
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="prod-presentation" className="block text-xs font-semibold text-muted">
+          Presentación
+        </label>
+        <input
+          id="prod-presentation"
+          name="presentation"
+          type="text"
+          defaultValue={product?.presentation ?? ''}
+          placeholder="Ej. 100 ml · 220 g"
+          className="input-precise mt-1"
+        />
       </div>
 
       <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4 space-y-3">
@@ -154,32 +210,38 @@ function ProductFormInner({
             <label htmlFor="prod-currency" className="block text-xs font-semibold text-muted">
               Moneda de precio
             </label>
-            <select
-              id="prod-currency"
-              name="currency"
-              value={currency}
-              onChange={(event) => setCurrency(event.target.value as CurrencyCode)}
-              className="input-precise mt-1"
-            >
-              <option value="CRC">Colones (CRC ₡)</option>
-              <option value="USD">Dólares (USD $)</option>
-            </select>
+            <div className="mt-1">
+              <CustomSelect
+                id="prod-currency"
+                name="currency"
+                value={currency}
+                onChange={(val) => setCurrency(val as CurrencyCode)}
+                options={[
+                  { value: 'CRC', label: 'Colones (CRC ₡)' },
+                  { value: 'USD', label: 'Dólares (USD $)' },
+                ]}
+                ariaLabel="Moneda de precio"
+              />
+            </div>
           </div>
 
           <div>
             <label htmlFor="prod-price-mode" className="block text-xs font-semibold text-muted">
               Modo de ingreso (IVA 13%)
             </label>
-            <select
-              id="prod-price-mode"
-              name="priceInputMode"
-              value={priceInputMode}
-              onChange={(event) => setPriceInputMode(event.target.value as PriceInputMode)}
-              className="input-precise mt-1"
-            >
-              <option value="gross_vat_included">IVA 13% incluido</option>
-              <option value="net_plus_vat">Neto + 13% IVA</option>
-            </select>
+            <div className="mt-1">
+              <CustomSelect
+                id="prod-price-mode"
+                name="priceInputMode"
+                value={priceInputMode}
+                onChange={(val) => setPriceInputMode(val as PriceInputMode)}
+                options={[
+                  { value: 'gross_vat_included', label: 'IVA 13% incluido' },
+                  { value: 'net_plus_vat', label: 'Neto + 13% IVA' },
+                ]}
+                ariaLabel="Modo de ingreso de precio"
+              />
+            </div>
           </div>
         </div>
 
@@ -238,7 +300,7 @@ function ProductFormInner({
           <div>
             <p className="block text-xs font-semibold text-muted">Stock actual</p>
             <p className="tabular-nums mt-2 text-sm font-semibold text-ink">
-              {product.stockQuantity} unidades (editar vía Kardex)
+              {product.stockQuantity} unidades (editar vía Ajuste de stock)
             </p>
           </div>
         )}
@@ -264,17 +326,20 @@ function ProductFormInner({
           <label htmlFor="prod-status" className="block text-xs font-semibold text-muted">
             Estado operativo
           </label>
-          <select
-            id="prod-status"
-            name="status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value as ProductStatus)}
-            className="input-precise mt-1"
-          >
-            <option value="active">Activo</option>
-            <option value="draft">Borrador</option>
-            <option value="archived">Archivado</option>
-          </select>
+          <div className="mt-1">
+            <CustomSelect
+              id="prod-status"
+              name="status"
+              value={status}
+              onChange={(val) => setStatus(val as ProductStatus)}
+              options={[
+                { value: 'active', label: 'Activo' },
+                { value: 'draft', label: 'Borrador' },
+                { value: 'archived', label: 'Archivado' },
+              ]}
+              ariaLabel="Estado operativo"
+            />
+          </div>
         </div>
 
         <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-[var(--input-radius)] border border-border bg-admin-bg px-3 py-2 text-xs font-medium text-ink">
@@ -332,6 +397,8 @@ export function ProductFormDrawer({
   onClose,
   product,
   exchangeSellRate,
+  collections,
+  productTypes,
 }: ProductFormDrawerProps) {
   return (
     <Drawer
@@ -348,6 +415,8 @@ export function ProductFormDrawer({
         key={product?.id ?? 'new-product'}
         product={product}
         exchangeSellRate={exchangeSellRate}
+        collections={collections}
+        productTypes={productTypes}
         onClose={onClose}
       />
     </Drawer>

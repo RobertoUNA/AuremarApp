@@ -6,6 +6,12 @@ export interface BrandCollection {
   readonly description: string;
 }
 
+export interface BrandProductType {
+  readonly code: string;
+  readonly label: string;
+  readonly description: string;
+}
+
 export interface BrandConfig {
   readonly name: string;
   readonly wordmark: string;
@@ -23,6 +29,7 @@ export interface BrandConfig {
     readonly publicStorefront: boolean;
   };
   readonly collections: readonly BrandCollection[];
+  readonly defaultProductTypes: readonly BrandProductType[];
 }
 
 export const brandConfig: BrandConfig = {
@@ -61,6 +68,33 @@ export const brandConfig: BrandConfig = {
       code: 'ACCESORIOS',
       label: 'AUREMAR · ACCESORIOS',
       description: 'Collares y anteojos unisex de estilo de vida',
+    },
+  ],
+  defaultProductTypes: [
+    {
+      code: 'COLONIA',
+      label: 'Colonia / Fragancia',
+      description: 'Colonias, brumas y fragancias de uso diario',
+    },
+    {
+      code: 'CREMA',
+      label: 'Crema & Cuidado Corporal',
+      description: 'Cremas hidratantes, bálsamos y lociones',
+    },
+    {
+      code: 'VELA',
+      label: 'Vela Aromática',
+      description: 'Velas artesanales y de bienestar para el hogar',
+    },
+    {
+      code: 'DIFUSOR',
+      label: 'Difusor de Hogar',
+      description: 'Difusores de varillas y esencias ambientales',
+    },
+    {
+      code: 'ACCESORIO',
+      label: 'Accesorio',
+      description: 'Collares, anteojos y complementos unisex',
     },
   ],
 } as const;

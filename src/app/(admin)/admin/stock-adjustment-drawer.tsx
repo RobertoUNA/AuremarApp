@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useMemo, useState } from 'react';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { Drawer } from '@/components/ui/drawer';
 import type { ManualAdjustmentMode } from '@/modules/inventory/types';
 import {
@@ -99,22 +100,27 @@ function StockAdjustmentInner({
           <label htmlFor="adj-mode" className="block text-xs font-semibold text-muted">
             Tipo de movimiento
           </label>
-          <select
-            id="adj-mode"
-            name="mode"
-            value={mode}
-            onChange={(event) => {
-              const nextMode = event.target.value as ManualAdjustmentMode;
-              setMode(nextMode);
-              setQuantityInput(nextMode === 'recount_adjustment' ? String(product.stockQuantity) : '1');
-            }}
-            className="input-precise mt-1"
-          >
-            <option value="recount_adjustment">Conteo físico exacto</option>
-            <option value="manual_in">Entrada manual (+)</option>
-            <option value="sample_gift">Muestra / Regalo / Cortesía (-)</option>
-            <option value="shrinkage">Merma / Daño / Pérdida (-)</option>
-          </select>
+          <div className="mt-1">
+            <CustomSelect
+              id="adj-mode"
+              name="mode"
+              value={mode}
+              onChange={(val) => {
+                const nextMode = val as ManualAdjustmentMode;
+                setMode(nextMode);
+                setQuantityInput(
+                  nextMode === 'recount_adjustment' ? String(product.stockQuantity) : '1',
+                );
+              }}
+              options={[
+                { value: 'recount_adjustment', label: 'Conteo físico exacto' },
+                { value: 'manual_in', label: 'Entrada manual (+)' },
+                { value: 'sample_gift', label: 'Muestra / Regalo / Cortesía (-)' },
+                { value: 'shrinkage', label: 'Merma / Daño / Pérdida (-)' },
+              ]}
+              ariaLabel="Tipo de movimiento"
+            />
+          </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -149,7 +155,7 @@ function StockAdjustmentInner({
 
         <div>
           <label htmlFor="adj-reason" className="block text-xs font-semibold text-muted">
-            Motivo del ajuste (auditoría)
+            Motivo del ajuste
           </label>
           <input
             id="adj-reason"
@@ -157,7 +163,7 @@ function StockAdjustmentInner({
             type="text"
             required
             minLength={3}
-            placeholder="Ej. Conteo físico mensual o envío de muestra a prensa"
+            placeholder="Ej. Conteo físico mensual o envío de muestra"
             className="input-precise mt-1"
           />
         </div>
@@ -187,7 +193,7 @@ function StockAdjustmentInner({
 
       <section className="border-t border-border pt-5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Kardex reciente del SKU
+          Historial reciente de movimientos
         </h3>
 
         {isLoadingMovements ? (
@@ -236,7 +242,7 @@ export function StockAdjustmentDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      title="Ajustar existencias y Kardex"
+      title="Ajustar existencias"
       subtitle={product ? `${product.name} · ${product.sku}` : undefined}
     >
       {product && (

@@ -3,12 +3,21 @@ import { db, type DatabaseClient } from '@/core/db/client';
 import type { CurrencyCode, MinorUnits } from '@/core/money';
 import { inventoryMovements } from '@/modules/inventory/schema';
 import type { InventoryMovementRecord } from '@/modules/inventory/types';
-import { products, type ProductRow } from './schema';
+import {
+  catalogTaxonomies,
+  products,
+  type CatalogTaxonomyRow,
+  type ProductRow,
+} from './schema';
 import {
   DuplicateSkuError,
+  DuplicateTaxonomyCodeError,
+  type CatalogTaxonomyRecord,
   type ListProductsFilter,
   type ProductRecord,
   type ProductStatus,
+  type SeedTaxonomyInput,
+  type TaxonomyGroupKey,
 } from './types';
 
 export interface CreateProductPersistenceData {
@@ -16,6 +25,7 @@ export interface CreateProductPersistenceData {
   readonly name: string;
   readonly description: string | null;
   readonly categoryCode: string;
+  readonly productTypeCode: string | null;
   readonly presentation: string | null;
   readonly imageUrl: string | null;
   readonly currency: CurrencyCode;
@@ -34,6 +44,7 @@ export interface UpdateProductPersistenceData {
   readonly name: string;
   readonly description: string | null;
   readonly categoryCode: string;
+  readonly productTypeCode: string | null;
   readonly presentation: string | null;
   readonly imageUrl: string | null;
   readonly currency: CurrencyCode;
@@ -52,6 +63,14 @@ export interface InitialStockMovementData {
   readonly createdByUserId: string | null;
 }
 
+export interface CreateTaxonomyPersistenceData {
+  readonly groupKey: TaxonomyGroupKey;
+  readonly code: string;
+  readonly label: string;
+  readonly description: string | null;
+  readonly sortOrder: number;
+}
+
 export interface CatalogRepository {
   list(filter?: ListProductsFilter): Promise<ProductRecord[]>;
   findById(id: string): Promise<ProductRecord | null>;
@@ -61,6 +80,18 @@ export interface CatalogRepository {
     initialMovement?: InitialStockMovementData,
   ): Promise<ProductRecord>;
   update(id: string, data: UpdateProductPersistenceData): Promise<ProductRecord | null>;
+
+  listTaxonomies(
+    groupKey?: TaxonomyGroupKey,
+    options?: { activeOnly?: boolean },
+  ): Promise<CatalogTaxonomyRecord[]>;
+  findTaxonomyByCode(
+    groupKey: TaxonomyGroupKey,
+    code: string,
+  ): Promise<CatalogTaxonomyRecord | null>;
+  createTaxonomy(data: CreateTaxonomyPersistenceData): Promise<CatalogTaxonomyRecord>;
+  ensureSeedTaxonomies(seeds: readonly SeedTaxonomyInput[]): Promise<void>;
+  setTaxonomyActive(id: string, active: boolean): Promise<CatalogTaxonomyRecord | null>;
 }
 
 export function mapProductRowToRecord(row: ProductRow): ProductRecord {
@@ -70,6 +101,7 @@ export function mapProductRowToRecord(row: ProductRow): ProductRecord {
     name: row.name,
     description: row.description,
     categoryCode: row.categoryCode,
+    productTypeCode: row.productTypeCode,
     presentation: row.presentation,
     imageUrl: row.imageUrl,
     currency: row.currency as CurrencyCode,
@@ -88,12 +120,26 @@ export function mapProductRowToRecord(row: ProductRow): ProductRecord {
   };
 }
 
+function mapTaxonomyRowToRecord(row: CatalogTaxonomyRow): CatalogTaxonomyRecord {
+  return {
+    id: row.id,
+    groupKey: row.groupKey as TaxonomyGroupKey,
+    code: row.code,
+    label: row.label,
+    description: row.description,
+    active: row.active,
+    sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
+  };
+}
+
 function applyInMemoryFilter(
   records: readonly ProductRecord[],
   filter?: ListProductsFilter,
 ): ProductRecord[] {
   const searchTerm = filter?.search?.trim().toLowerCase() ?? '';
   const category = filter?.categoryCode?.trim().toUpperCase();
+  const productType = filter?.productTypeCode?.trim().toUpperCase();
 
   return records
     .filter((item) => {
@@ -101,8 +147,15 @@ function applyInMemoryFilter(
       if (filter?.publishedOnly && !item.published) return false;
       if (filter?.inStockOnly && item.stockQuantity <= 0) return false;
       if (category && item.categoryCode !== category) return false;
+      if (productType && item.productTypeCode !== productType) return false;
       if (searchTerm) {
-        const haystack = [item.name, item.sku, item.categoryCode, item.presentation ?? '']
+        const haystack = [
+          item.name,
+          item.sku,
+          item.categoryCode,
+          item.productTypeCode ?? '',
+          item.presentation ?? '',
+        ]
           .join(' ')
           .toLowerCase();
         if (!haystack.includes(searchTerm)) return false;
@@ -129,6 +182,9 @@ export class DrizzleCatalogRepository implements CatalogRepository {
     }
     if (filter?.categoryCode) {
       conditions.push(eq(products.categoryCode, filter.categoryCode.trim().toUpperCase()));
+    }
+    if (filter?.productTypeCode) {
+      conditions.push(eq(products.productTypeCode, filter.productTypeCode.trim().toUpperCase()));
     }
 
     const rows = await this.database
@@ -170,6 +226,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
           name: data.name,
           description: data.description,
           categoryCode: data.categoryCode,
+          productTypeCode: data.productTypeCode,
           presentation: data.presentation,
           imageUrl: data.imageUrl,
           currency: data.currency,
@@ -214,6 +271,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         name: data.name,
         description: data.description,
         categoryCode: data.categoryCode,
+        productTypeCode: data.productTypeCode,
         presentation: data.presentation,
         imageUrl: data.imageUrl,
         currency: data.currency,
@@ -231,17 +289,108 @@ export class DrizzleCatalogRepository implements CatalogRepository {
 
     return updated ? mapProductRowToRecord(updated) : null;
   }
+
+  async listTaxonomies(
+    groupKey?: TaxonomyGroupKey,
+    options?: { activeOnly?: boolean },
+  ): Promise<CatalogTaxonomyRecord[]> {
+    const conditions = [];
+    if (groupKey) {
+      conditions.push(eq(catalogTaxonomies.groupKey, groupKey));
+    }
+    if (options?.activeOnly) {
+      conditions.push(eq(catalogTaxonomies.active, true));
+    }
+
+    const rows = await this.database
+      .select()
+      .from(catalogTaxonomies)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(asc(catalogTaxonomies.sortOrder), asc(catalogTaxonomies.label));
+
+    return rows.map(mapTaxonomyRowToRecord);
+  }
+
+  async findTaxonomyByCode(
+    groupKey: TaxonomyGroupKey,
+    code: string,
+  ): Promise<CatalogTaxonomyRecord | null> {
+    const [row] = await this.database
+      .select()
+      .from(catalogTaxonomies)
+      .where(
+        and(
+          eq(catalogTaxonomies.groupKey, groupKey),
+          eq(catalogTaxonomies.code, code.trim().toUpperCase()),
+        ),
+      )
+      .limit(1);
+
+    return row ? mapTaxonomyRowToRecord(row) : null;
+  }
+
+  async createTaxonomy(data: CreateTaxonomyPersistenceData): Promise<CatalogTaxonomyRecord> {
+    const [inserted] = await this.database
+      .insert(catalogTaxonomies)
+      .values({
+        groupKey: data.groupKey,
+        code: data.code,
+        label: data.label,
+        description: data.description,
+        sortOrder: data.sortOrder,
+        active: true,
+      })
+      .returning();
+
+    if (!inserted) {
+      throw new Error('Failed to create catalog taxonomy');
+    }
+
+    return mapTaxonomyRowToRecord(inserted);
+  }
+
+  async ensureSeedTaxonomies(seeds: readonly SeedTaxonomyInput[]): Promise<void> {
+    if (seeds.length === 0) return;
+
+    await this.database
+      .insert(catalogTaxonomies)
+      .values(
+        seeds.map((seed, index) => ({
+          groupKey: seed.groupKey,
+          code: seed.code.trim().toUpperCase(),
+          label: seed.label.trim(),
+          description: seed.description ?? null,
+          sortOrder: seed.sortOrder ?? index,
+          active: true,
+        })),
+      )
+      .onConflictDoNothing({
+        target: [catalogTaxonomies.groupKey, catalogTaxonomies.code],
+      });
+  }
+
+  async setTaxonomyActive(id: string, active: boolean): Promise<CatalogTaxonomyRecord | null> {
+    const [updated] = await this.database
+      .update(catalogTaxonomies)
+      .set({ active })
+      .where(eq(catalogTaxonomies.id, id))
+      .returning();
+
+    return updated ? mapTaxonomyRowToRecord(updated) : null;
+  }
 }
 
 export interface InMemoryCatalogStore {
   readonly products: Map<string, ProductRecord>;
   readonly movements: InventoryMovementRecord[];
+  readonly taxonomies: Map<string, CatalogTaxonomyRecord>;
 }
 
 export function createInMemoryCatalogStore(): InMemoryCatalogStore {
   return {
     products: new Map<string, ProductRecord>(),
     movements: [],
+    taxonomies: new Map<string, CatalogTaxonomyRecord>(),
   };
 }
 
@@ -285,6 +434,7 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       name: data.name,
       description: data.description,
       categoryCode: data.categoryCode,
+      productTypeCode: data.productTypeCode,
       presentation: data.presentation,
       imageUrl: data.imageUrl,
       currency: data.currency,
@@ -335,6 +485,7 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       name: data.name,
       description: data.description,
       categoryCode: data.categoryCode,
+      productTypeCode: data.productTypeCode,
       presentation: data.presentation,
       imageUrl: data.imageUrl,
       currency: data.currency,
@@ -349,6 +500,79 @@ export class InMemoryCatalogRepository implements CatalogRepository {
     };
 
     this.store.products.set(id, updated);
+    return updated;
+  }
+
+  async listTaxonomies(
+    groupKey?: TaxonomyGroupKey,
+    options?: { activeOnly?: boolean },
+  ): Promise<CatalogTaxonomyRecord[]> {
+    return [...this.store.taxonomies.values()]
+      .filter((item) => {
+        if (groupKey && item.groupKey !== groupKey) return false;
+        if (options?.activeOnly && !item.active) return false;
+        return true;
+      })
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.label.localeCompare(b.label, 'es'));
+  }
+
+  async findTaxonomyByCode(
+    groupKey: TaxonomyGroupKey,
+    code: string,
+  ): Promise<CatalogTaxonomyRecord | null> {
+    const normalized = code.trim().toUpperCase();
+    for (const item of this.store.taxonomies.values()) {
+      if (item.groupKey === groupKey && item.code === normalized) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  async createTaxonomy(data: CreateTaxonomyPersistenceData): Promise<CatalogTaxonomyRecord> {
+    if (await this.findTaxonomyByCode(data.groupKey, data.code)) {
+      throw new DuplicateTaxonomyCodeError(data.groupKey, data.code);
+    }
+
+    const record: CatalogTaxonomyRecord = {
+      id: crypto.randomUUID(),
+      groupKey: data.groupKey,
+      code: data.code,
+      label: data.label,
+      description: data.description,
+      active: true,
+      sortOrder: data.sortOrder,
+      createdAt: new Date(),
+    };
+    this.store.taxonomies.set(record.id, record);
+    return record;
+  }
+
+  async ensureSeedTaxonomies(seeds: readonly SeedTaxonomyInput[]): Promise<void> {
+    for (let index = 0; index < seeds.length; index += 1) {
+      const seed = seeds[index];
+      if (!seed) continue;
+
+      const normalizedCode = seed.code.trim().toUpperCase();
+      const existing = await this.findTaxonomyByCode(seed.groupKey, normalizedCode);
+      if (!existing) {
+        await this.createTaxonomy({
+          groupKey: seed.groupKey,
+          code: normalizedCode,
+          label: seed.label.trim(),
+          description: seed.description ?? null,
+          sortOrder: seed.sortOrder ?? index,
+        });
+      }
+    }
+  }
+
+  async setTaxonomyActive(id: string, active: boolean): Promise<CatalogTaxonomyRecord | null> {
+    const existing = this.store.taxonomies.get(id);
+    if (!existing) return null;
+
+    const updated: CatalogTaxonomyRecord = { ...existing, active };
+    this.store.taxonomies.set(id, updated);
     return updated;
   }
 }

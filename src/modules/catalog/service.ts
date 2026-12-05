@@ -11,11 +11,17 @@ import {
 import { DrizzleCatalogRepository, type CatalogRepository } from './repository';
 import {
   DuplicateSkuError,
+  DuplicateTaxonomyCodeError,
   ProductNotFoundError,
+  TaxonomyNotFoundError,
+  type CatalogTaxonomyRecord,
   type CreateProductInput,
+  type CreateTaxonomyInput,
   type ListProductsFilter,
   type PriceInputMode,
   type ProductRecord,
+  type SeedTaxonomyInput,
+  type TaxonomyGroupKey,
   type UpdateProductInput,
 } from './types';
 
@@ -27,6 +33,22 @@ const skuSchema = z
     message: 'El SKU debe tener entre 2 y 32 caracteres alfanuméricos (guiones o guion bajo).',
   });
 
+const taxonomyCodeSchema = z
+  .string()
+  .trim()
+  .transform((val) => val.toUpperCase())
+  .refine((val) => /^[A-Z0-9][A-Z0-9_-]{1,31}$/.test(val), {
+    message: 'El código debe tener entre 2 y 32 caracteres alfanuméricos sin espacios.',
+  });
+
+const createTaxonomySchema = z.object({
+  groupKey: z.enum(['collection', 'product_type']),
+  code: taxonomyCodeSchema,
+  label: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres.').max(64),
+  description: z.string().trim().max(240).nullable().optional(),
+  sortOrder: z.coerce.number().int().min(0).max(10_000).default(100),
+});
+
 const baseProductSchema = z.object({
   sku: skuSchema,
   name: z.string().trim().min(2, 'El nombre del producto debe tener al menos 2 caracteres.'),
@@ -36,6 +58,12 @@ const baseProductSchema = z.object({
     .trim()
     .min(1, 'Selecciona una línea o categoría.')
     .transform((val) => val.toUpperCase()),
+  productTypeCode: z
+    .string()
+    .trim()
+    .transform((val) => (val ? val.toUpperCase() : null))
+    .nullable()
+    .optional(),
   presentation: z.string().trim().max(80).nullable().optional(),
   imageUrl: z
     .string()
@@ -117,6 +145,7 @@ export class CatalogService {
         name: parsed.name,
         description: parsed.description ?? null,
         categoryCode: parsed.categoryCode,
+        productTypeCode: parsed.productTypeCode ?? null,
         presentation: parsed.presentation ?? null,
         imageUrl: parsed.imageUrl ?? null,
         currency: parsed.currency,
@@ -163,6 +192,7 @@ export class CatalogService {
       name: parsed.name,
       description: parsed.description ?? null,
       categoryCode: parsed.categoryCode,
+      productTypeCode: parsed.productTypeCode ?? null,
       presentation: parsed.presentation ?? null,
       imageUrl: parsed.imageUrl ?? null,
       currency: parsed.currency,
@@ -179,6 +209,42 @@ export class CatalogService {
       throw new ProductNotFoundError(parsed.id);
     }
 
+    return updated;
+  }
+
+  async listTaxonomies(
+    groupKey?: TaxonomyGroupKey,
+    options?: { activeOnly?: boolean },
+  ): Promise<CatalogTaxonomyRecord[]> {
+    return this.repository.listTaxonomies(groupKey, options);
+  }
+
+  async ensureSeedTaxonomies(seeds: readonly SeedTaxonomyInput[]): Promise<void> {
+    return this.repository.ensureSeedTaxonomies(seeds);
+  }
+
+  async createTaxonomy(input: CreateTaxonomyInput): Promise<CatalogTaxonomyRecord> {
+    const parsed = createTaxonomySchema.parse(input);
+    const existing = await this.repository.findTaxonomyByCode(parsed.groupKey, parsed.code);
+    if (existing) {
+      throw new DuplicateTaxonomyCodeError(parsed.groupKey, parsed.code);
+    }
+
+    return this.repository.createTaxonomy({
+      groupKey: parsed.groupKey,
+      code: parsed.code,
+      label: parsed.label,
+      description: parsed.description ?? null,
+      sortOrder: parsed.sortOrder,
+    });
+  }
+
+  async toggleTaxonomyStatus(id: string, active: boolean): Promise<CatalogTaxonomyRecord> {
+    const safeId = z.string().uuid('ID de catálogo inválido.').parse(id);
+    const updated = await this.repository.setTaxonomyActive(safeId, active);
+    if (!updated) {
+      throw new TaxonomyNotFoundError(safeId);
+    }
     return updated;
   }
 }

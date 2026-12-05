@@ -9,6 +9,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* CAPA 1: PRIMITIVES */
   --raw-rotten-cherry: #2F020C;
   --raw-berry:         #420D19;
@@ -83,4 +84,41 @@
   --panel-radius:   var(--radius-panel);
   --drawer-width:   420px;
   --header-height:  72px;
+}
+
+/* MODO OSCURO (Ruta 5 · Berry Nocturne + Sage) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary:        #F6BAD6;
+  --color-primary-fg:     #2F020C;
+  --color-secondary:      #F1D3DF;
+  --color-secondary-fg:   #2F020C;
+  --color-ink:            #FAF0F4;
+  --color-accent:         #741E31;
+  --color-accent-fg:      #FAF0F4;
+  --color-soft:           #351822;
+  --color-soft-fg:        #F6BAD6;
+  --color-botanical:      #829672;
+  --color-botanical-fg:   #14090D;
+  --color-botanical-soft: #222B1E;
+  --color-botanical-deep: #C9DAB9;
+  --color-canvas:         #190B10;
+  --color-admin-bg:       #14090D;
+  --color-surface:        #231017;
+  --color-muted:          #C4AAB4;
+  --color-border:         #3B1E29;
+  --color-border-strong:  #562C3C;
+
+  --sys-success-bg:       #132A1E;
+  --sys-success-fg:       #86EFAC;
+  --sys-success-border:   #23533A;
+
+  --sys-warning-bg:       #2E2110;
+  --sys-warning-fg:       #FDE68A;
+  --sys-warning-border:   #6B4C1B;
+
+  --sys-danger-bg:        #311518;
+  --sys-danger-fg:        #FCA5A5;
+  --sys-danger-border:    #6E2830;
 }

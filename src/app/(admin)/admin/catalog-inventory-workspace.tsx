@@ -1,9 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { brandConfig } from '@/brand/config';
+import { CustomSelect } from '@/components/ui/custom-select';
 import type { InventorySummary } from '@/modules/inventory/types';
-import type { ProductAdminDto } from './catalog-dto';
+import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
 import { ProductFormDrawer } from './product-form-drawer';
 import { StockAdjustmentDrawer } from './stock-adjustment-drawer';
 
@@ -11,6 +12,8 @@ interface CatalogInventoryWorkspaceProps {
   readonly products: readonly ProductAdminDto[];
   readonly summary: InventorySummary;
   readonly exchangeSellRate: string;
+  readonly collections: readonly CatalogTaxonomyDto[];
+  readonly productTypes: readonly CatalogTaxonomyDto[];
 }
 
 type StatusFilter = 'all' | 'low_or_out' | 'active' | 'draft' | 'published';
@@ -25,20 +28,58 @@ export function CatalogInventoryWorkspace({
   products,
   summary,
   exchangeSellRate,
+  collections,
+  productTypes,
 }: CatalogInventoryWorkspaceProps) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [productTypeFilter, setProductTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const [isProductDrawerOpen, setIsProductDrawerOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductAdminDto | null>(null);
   const [stockDrawerProduct, setStockDrawerProduct] = useState<ProductAdminDto | null>(null);
 
+  const productTypeLabelByCode = useMemo(
+    () => new Map(productTypes.map((t) => [t.code, t.label])),
+    [productTypes],
+  );
+
+  const collectionOptions = useMemo(
+    () => [
+      { value: 'ALL', label: 'Todas las líneas' },
+      ...collections.map((col) => ({ value: col.code, label: col.code })),
+    ],
+    [collections],
+  );
+
+  const productTypeOptions = useMemo(
+    () => [
+      { value: 'ALL', label: 'Todos los tipos' },
+      ...productTypes.map((type) => ({ value: type.code, label: type.label })),
+    ],
+    [productTypes],
+  );
+
+  const statusOptions = useMemo(
+    () => [
+      { value: 'all', label: 'Estado: Todos' },
+      { value: 'low_or_out', label: 'Stock bajo / Agotados' },
+      { value: 'active', label: 'Solo activos' },
+      { value: 'draft', label: 'Solo borradores' },
+      { value: 'published', label: 'Visibles en tienda' },
+    ],
+    [],
+  );
+
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
 
     return products.filter((item) => {
       if (categoryFilter !== 'ALL' && item.categoryCode !== categoryFilter) {
+        return false;
+      }
+      if (productTypeFilter !== 'ALL' && item.productTypeCode !== productTypeFilter) {
         return false;
       }
 
@@ -56,7 +97,15 @@ export function CatalogInventoryWorkspace({
       }
 
       if (term) {
-        const haystack = [item.name, item.sku, item.categoryCode, item.presentation]
+        const typeLabel = productTypeLabelByCode.get(item.productTypeCode) ?? '';
+        const haystack = [
+          item.name,
+          item.sku,
+          item.categoryCode,
+          item.productTypeCode,
+          typeLabel,
+          item.presentation,
+        ]
           .join(' ')
           .toLowerCase();
         if (!haystack.includes(term)) {
@@ -66,7 +115,7 @@ export function CatalogInventoryWorkspace({
 
       return true;
     });
-  }, [products, search, categoryFilter, statusFilter]);
+  }, [products, search, categoryFilter, productTypeFilter, statusFilter, productTypeLabelByCode]);
 
   const alertCount = summary.lowStockCount + summary.outOfStockCount;
 
@@ -82,23 +131,28 @@ export function CatalogInventoryWorkspace({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">
             Catálogo e Inventario
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Producto terminado con precios en CRC/USD (IVA 13%) y trazabilidad en Kardex.
+            Producto terminado con precios en CRC/USD (IVA 13%).
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openNewProductDrawer}
-          className="btn-island btn-island-primary"
-        >
-          <span>+ Nuevo producto</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/catalogos" className="btn-island btn-island-soft">
+            Gestionar catálogos
+          </Link>
+          <button
+            type="button"
+            onClick={openNewProductDrawer}
+            className="btn-island btn-island-primary"
+          >
+            <span>+ Nuevo producto</span>
+          </button>
+        </div>
       </div>
 
       {/* KPIs sobrios Opción A */}
@@ -156,43 +210,37 @@ export function CatalogInventoryWorkspace({
         </div>
       )}
 
-      {/* Filtros operativos */}
-      <div className="grid gap-3 md:grid-cols-[1fr_200px_220px]">
+      {/* Filtros operativos con droplists personalizados */}
+      <div className="grid gap-3 md:grid-cols-[1fr_175px_200px_210px]">
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por nombre, SKU o presentación..."
+          placeholder="Buscar por nombre, SKU, tipo o presentación..."
           aria-label="Buscar producto"
           className="input-precise"
         />
 
-        <select
+        <CustomSelect
           value={categoryFilter}
-          onChange={(event) => setCategoryFilter(event.target.value)}
-          aria-label="Filtrar por línea"
-          className="input-precise"
-        >
-          <option value="ALL">Todas las líneas</option>
-          {brandConfig.collections.map((collection) => (
-            <option key={collection.code} value={collection.code}>
-              {collection.code}
-            </option>
-          ))}
-        </select>
+          onChange={setCategoryFilter}
+          options={collectionOptions}
+          ariaLabel="Filtrar por línea"
+        />
 
-        <select
+        <CustomSelect
+          value={productTypeFilter}
+          onChange={setProductTypeFilter}
+          options={productTypeOptions}
+          ariaLabel="Filtrar por tipo de producto"
+        />
+
+        <CustomSelect
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-          aria-label="Filtrar por estado"
-          className="input-precise"
-        >
-          <option value="all">Estado: Todos</option>
-          <option value="low_or_out">Stock bajo / Agotados</option>
-          <option value="active">Solo activos</option>
-          <option value="draft">Solo borradores</option>
-          <option value="published">Visibles en tienda</option>
-        </select>
+          onChange={(val) => setStatusFilter(val as StatusFilter)}
+          options={statusOptions}
+          ariaLabel="Filtrar por estado"
+        />
       </div>
 
       {/* Tabla Editorial Operativa Limpia (Opción A) */}
@@ -203,8 +251,8 @@ export function CatalogInventoryWorkspace({
               Tu catálogo aún está vacío
             </p>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-              Registra tu primer producto terminado con su SKU, precio con IVA 13% y existencias
-              iniciales para comenzar a operar.
+              Registra tu primer producto terminado con su SKU, categoría y precio con IVA 13%
+              para comenzar a operar.
             </p>
             <button
               type="button"
@@ -224,7 +272,7 @@ export function CatalogInventoryWorkspace({
               <tr className="border-b border-border text-xs uppercase tracking-wider text-muted">
                 <th className="px-4 py-3 font-semibold">Producto</th>
                 <th className="px-4 py-3 font-semibold">SKU</th>
-                <th className="px-4 py-3 font-semibold">Línea</th>
+                <th className="px-4 py-3 font-semibold">Clasificación</th>
                 <th className="px-4 py-3 font-semibold">Existencias</th>
                 <th className="px-4 py-3 text-right font-semibold">Precio (IVA 13% inc.)</th>
                 <th className="px-4 py-3 text-right font-semibold">Acciones</th>
@@ -233,6 +281,9 @@ export function CatalogInventoryWorkspace({
             <tbody className="divide-y divide-border">
               {filteredProducts.map((product) => {
                 const badge = stockBadgeMap[product.stockStatus];
+                const typeLabel =
+                  productTypeLabelByCode.get(product.productTypeCode) ?? product.productTypeCode;
+
                 return (
                   <tr key={product.id} className="hover:bg-canvas/70">
                     <td className="px-4 py-3.5">
@@ -252,8 +303,9 @@ export function CatalogInventoryWorkspace({
                       {product.sku}
                     </td>
 
-                    <td className="px-4 py-3.5 text-xs font-medium text-muted">
-                      {product.categoryCode}
+                    <td className="px-4 py-3.5 text-xs">
+                      <div className="font-semibold text-ink">{product.categoryCode}</div>
+                      {typeLabel && <div className="mt-0.5 text-muted">{typeLabel}</div>}
                     </td>
 
                     <td className="px-4 py-3.5">
@@ -307,6 +359,8 @@ export function CatalogInventoryWorkspace({
         onClose={() => setIsProductDrawerOpen(false)}
         product={editingProduct}
         exchangeSellRate={exchangeSellRate}
+        collections={collections}
+        productTypes={productTypes}
       />
 
       <StockAdjustmentDrawer

@@ -29,7 +29,7 @@ export async function refreshExchangeRateAction(): Promise<{
   try {
     const service = createExchangeRateService();
     const result = await service.getActiveRate({ forceRefresh: true });
-    revalidatePath('/admin');
+    revalidatePath('/admin', 'layout');
 
     if (result.syncError) {
       return { ok: false, error: result.syncError };
@@ -75,7 +75,7 @@ export async function setManualExchangeRateAction(
       userId: session.user.id,
     });
 
-    revalidatePath('/admin');
+    revalidatePath('/admin', 'layout');
     return {
       ok: true,
       error: null,
