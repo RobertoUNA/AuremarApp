@@ -1,16 +1,16 @@
 /* ==========================================================================
-   AURAMAR — LÓGICA DE INTERFAZ Y FLUJOS INTERACTIVOS (app.js)
+   AUREMAR — LÓGICA DE INTERFAZ Y FLUJOS INTERACTIVOS (app.js)
    Incluye:
    - Ocultamiento del Header en primera vista del Hero (IntersectionObserver)
    - Catálogo 100dvh con Carrusel deslizable + Paginación numerada sincronizada
-   - Sección interactiva de Servicios & Atelier Auramar (100dvh)
+   - Sección interactiva de Servicios & Atelier Auremar (100dvh)
    - Suscripción y Footer completo (100dvh)
    - Carrito Drawer Opción C + Alertas/Notificaciones Opción A
    - Consola Admin con Inventario CRUD + Editor de Colores HEX en localStorage
    ========================================================================== */
 
 (function () {
-  const Store = window.AuramarStore;
+  const Store = window.AuremarStore;
 
   const ITEMS_PER_PAGE = 4;
   const FREE_SHIPPING_GOAL = 1200;
@@ -1143,7 +1143,7 @@
         } else if (action === 'consult') {
           notifyBannerA('Solicitud de diagnóstico registrada', 'Un especialista del atelier se pondrá en contacto contigo en menos de 24 h.', 'success');
         } else {
-          notifyBannerA('Garantía de envío Auramar', 'Envío gratis desde $1,200 MXN y cobertura del 100% ante daños en tránsito.', 'brand');
+          notifyBannerA('Garantía de envío Auremar', 'Envío gratis desde $1,200 MXN y cobertura del 100% ante daños en tránsito.', 'brand');
         }
         return;
       }

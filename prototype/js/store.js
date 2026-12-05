@@ -1,16 +1,16 @@
 /* ==========================================================================
-   AURAMAR — MOTOR DE ESTADO PERSISTENTE EN LOCALSTORAGE (store.js)
+   AUREMAR — MOTOR DE ESTADO PERSISTENTE EN LOCALSTORAGE (store.js)
    Gestiona:
-   1. Inventario de 12 productos para paginación y carrusel (auramar_inventory_v2)
-   2. Bolsa de compras / Carrito (auramar_cart_v1)
-   3. Tema de colores Hexadecimales + cálculo WCAG 2.1 (auramar_theme_v1)
+   1. Inventario de 12 productos para paginación y carrusel (auremar_inventory_v2)
+   2. Bolsa de compras / Carrito (auremar_cart_v1)
+   3. Tema de colores Hexadecimales + cálculo WCAG 2.1 (auremar_theme_v1)
    ========================================================================== */
 
 (function (window) {
   const STORAGE_KEYS = {
-    INVENTORY: 'auramar_inventory_v2',
-    CART: 'auramar_cart_v1',
-    THEME: 'auramar_theme_v1'
+    INVENTORY: 'auremar_inventory_v2',
+    CART: 'auremar_cart_v1',
+    THEME: 'auremar_theme_v1'
   };
 
   /* Paleta aprobada por defecto: Ruta 5 · Berry & Milkshake + Detalles Sage #829672 */
@@ -159,7 +159,7 @@
     {
       id: 'prod-8',
       sku: 'AU-008',
-      name: 'Cofre Ritual Colección Auramar',
+      name: 'Cofre Ritual Colección Auremar',
       category: 'Regalos',
       desc: 'Incluye vela cerámica, bruma textil de 50 ml y tarjeta caligrafiada a mano.',
       price: 1590,
@@ -383,5 +383,5 @@
     }
   };
 
-  window.AuramarStore = Store;
+  window.AuremarStore = Store;
 })(window);
