@@ -37,6 +37,17 @@ const navItems = [
     ),
   },
   {
+    href: '/admin/compras',
+    label: 'Compras',
+    exact: false,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+        <path d="M3 6h18M16 10a4 4 0 0 1-8 0" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/catalogos',
     label: 'Catálogos y Tipos',
     exact: false,
@@ -97,7 +108,7 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
         <div className="mt-6 rounded-[var(--card-radius)] border border-border bg-admin-bg p-3.5 text-xs text-muted">
           <p className="font-semibold text-ink">Próximos módulos</p>
           <p className="mt-1 leading-relaxed">
-            Compras (Fase 1.3), Ventas + IVA 13% y Gastos (Fase 1.4).
+            Ventas + IVA 13% y Gastos operativos (Fase 1.4).
           </p>
         </div>
       </div>

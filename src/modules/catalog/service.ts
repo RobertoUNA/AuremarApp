@@ -52,6 +52,13 @@ const createTaxonomySchema = z.object({
 const baseProductSchema = z.object({
   sku: skuSchema,
   name: z.string().trim().min(2, 'El nombre del producto debe tener al menos 2 caracteres.'),
+  brand: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((val) => (val ? val : null))
+    .nullable()
+    .optional(),
   description: z.string().trim().max(500).nullable().optional(),
   categoryCode: z
     .string()
@@ -143,6 +150,7 @@ export class CatalogService {
       {
         sku: parsed.sku,
         name: parsed.name,
+        brand: parsed.brand ?? null,
         description: parsed.description ?? null,
         categoryCode: parsed.categoryCode,
         productTypeCode: parsed.productTypeCode ?? null,
@@ -190,6 +198,7 @@ export class CatalogService {
     const updated = await this.repository.update(parsed.id, {
       sku: parsed.sku,
       name: parsed.name,
+      brand: parsed.brand ?? null,
       description: parsed.description ?? null,
       categoryCode: parsed.categoryCode,
       productTypeCode: parsed.productTypeCode ?? null,

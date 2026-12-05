@@ -100,6 +100,7 @@ export function CatalogInventoryWorkspace({
         const typeLabel = productTypeLabelByCode.get(item.productTypeCode) ?? '';
         const haystack = [
           item.name,
+          item.brand,
           item.sku,
           item.categoryCode,
           item.productTypeCode,
@@ -216,7 +217,7 @@ export function CatalogInventoryWorkspace({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por nombre, SKU, tipo o presentación..."
+          placeholder="Buscar por nombre, marca, SKU, tipo o presentación..."
           aria-label="Buscar producto"
           className="input-precise"
         />
@@ -271,6 +272,7 @@ export function CatalogInventoryWorkspace({
             <thead>
               <tr className="border-b border-border text-xs uppercase tracking-wider text-muted">
                 <th className="px-4 py-3 font-semibold">Producto</th>
+                <th className="px-4 py-3 font-semibold">Marca</th>
                 <th className="px-4 py-3 font-semibold">SKU</th>
                 <th className="px-4 py-3 font-semibold">Clasificación</th>
                 <th className="px-4 py-3 font-semibold">Existencias</th>
@@ -297,6 +299,10 @@ export function CatalogInventoryWorkspace({
                           <span className="badge-semantic badge-botanical">Tienda</span>
                         )}
                       </div>
+                    </td>
+
+                    <td className="px-4 py-3.5 text-xs font-medium text-muted">
+                      {product.brand || '—'}
                     </td>
 
                     <td className="tabular-nums px-4 py-3.5 text-xs font-medium text-ink">
@@ -326,6 +332,11 @@ export function CatalogInventoryWorkspace({
                       <div className="tabular-nums mt-0.5 text-xs text-muted">
                         {product.referenceAltGrossFormatted} · Neto {product.priceNetFormatted}
                       </div>
+                      {product.avgUnitCostCrcFormatted && (
+                        <div className="tabular-nums mt-0.5 text-[11px] text-muted">
+                          Costo prom. {product.avgUnitCostCrcFormatted}
+                        </div>
+                      )}
                     </td>
 
                     <td className="px-4 py-3.5 text-right">

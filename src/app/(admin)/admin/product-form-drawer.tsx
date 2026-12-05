@@ -14,6 +14,11 @@ import {
   type CurrencyCode,
 } from '@/core/money';
 import type { PriceInputMode, ProductStatus } from '@/modules/catalog/types';
+import {
+  formatPresentation,
+  parsePresentation,
+  type PresentationUnitMode,
+} from '@/modules/catalog/presentation';
 import { saveProductAction, type FormActionResult } from './catalog-actions';
 import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
 
@@ -48,6 +53,29 @@ function ProductFormInner({
   const [productTypeCode, setProductTypeCode] = useState<string>(
     product?.productTypeCode ?? '',
   );
+  const initialPresentation = useMemo(
+    () => parsePresentation(product?.presentation),
+    [product?.presentation],
+  );
+  const [presentationMode, setPresentationMode] = useState<PresentationUnitMode>(
+    initialPresentation.mode,
+  );
+  const [mlValue, setMlValue] = useState<string>(initialPresentation.mlValue);
+  const [ozValue, setOzValue] = useState<string>(initialPresentation.ozValue);
+  const [otherPresentation, setOtherPresentation] = useState<string>(
+    initialPresentation.otherValue,
+  );
+  const computedPresentation = useMemo(
+    () =>
+      formatPresentation({
+        mode: presentationMode,
+        mlValue,
+        ozValue,
+        otherValue: otherPresentation,
+      }) ?? '',
+    [presentationMode, mlValue, ozValue, otherPresentation],
+  );
+
   const [currency, setCurrency] = useState<CurrencyCode>(product?.currency ?? 'CRC');
   const [priceMajor, setPriceMajor] = useState<string>(product?.priceGrossMajor ?? '');
   const [priceInputMode, setPriceInputMode] = useState<PriceInputMode>('gross_vat_included');
@@ -191,17 +219,128 @@ function ProductFormInner({
       </div>
 
       <div>
-        <label htmlFor="prod-presentation" className="block text-xs font-semibold text-muted">
-          Presentación
+        <label htmlFor="prod-brand" className="block text-xs font-semibold text-muted">
+          Marca
         </label>
         <input
-          id="prod-presentation"
-          name="presentation"
+          id="prod-brand"
+          name="brand"
           type="text"
-          defaultValue={product?.presentation ?? ''}
-          placeholder="Ej. 100 ml · 220 g"
+          defaultValue={product?.brand ?? ''}
+          placeholder="Ej. Bath & Body Works, Sol de Janeiro, Auremar..."
           className="input-precise mt-1"
         />
+      </div>
+
+      <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-3.5 space-y-3">
+        <input type="hidden" name="presentation" value={computedPresentation} />
+
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="prod-pres-mode" className="block text-xs font-semibold text-muted">
+            Presentación
+          </label>
+          {computedPresentation && (
+            <span className="tabular-nums text-xs font-semibold text-ink">
+              {computedPresentation}
+            </span>
+          )}
+        </div>
+
+        <CustomSelect
+          id="prod-pres-mode"
+          value={presentationMode}
+          onChange={(val) => setPresentationMode(val as PresentationUnitMode)}
+          options={[
+            { value: 'ml', label: 'Mililitros (ml)' },
+            { value: 'oz', label: 'Onzas (oz)' },
+            { value: 'both', label: 'Ambas (ml y oz)' },
+            { value: 'other', label: 'Otra unidad (g, unidad, set...)' },
+          ]}
+          ariaLabel="Unidad de presentación"
+        />
+
+        {presentationMode === 'ml' && (
+          <div>
+            <label htmlFor="prod-pres-ml" className="block text-xs text-muted">
+              Contenido en ml
+            </label>
+            <input
+              id="prod-pres-ml"
+              type="text"
+              inputMode="decimal"
+              value={mlValue}
+              onChange={(event) => setMlValue(event.target.value)}
+              placeholder="Ej. 100"
+              className="input-precise tabular-nums mt-1"
+            />
+          </div>
+        )}
+
+        {presentationMode === 'oz' && (
+          <div>
+            <label htmlFor="prod-pres-oz" className="block text-xs text-muted">
+              Contenido en oz
+            </label>
+            <input
+              id="prod-pres-oz"
+              type="text"
+              inputMode="decimal"
+              value={ozValue}
+              onChange={(event) => setOzValue(event.target.value)}
+              placeholder="Ej. 3.4"
+              className="input-precise tabular-nums mt-1"
+            />
+          </div>
+        )}
+
+        {presentationMode === 'both' && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="prod-pres-both-ml" className="block text-xs text-muted">
+                Mililitros (ml)
+              </label>
+              <input
+                id="prod-pres-both-ml"
+                type="text"
+                inputMode="decimal"
+                value={mlValue}
+                onChange={(event) => setMlValue(event.target.value)}
+                placeholder="Ej. 236"
+                className="input-precise tabular-nums mt-1"
+              />
+            </div>
+            <div>
+              <label htmlFor="prod-pres-both-oz" className="block text-xs text-muted">
+                Onzas (oz)
+              </label>
+              <input
+                id="prod-pres-both-oz"
+                type="text"
+                inputMode="decimal"
+                value={ozValue}
+                onChange={(event) => setOzValue(event.target.value)}
+                placeholder="Ej. 8"
+                className="input-precise tabular-nums mt-1"
+              />
+            </div>
+          </div>
+        )}
+
+        {presentationMode === 'other' && (
+          <div>
+            <label htmlFor="prod-pres-other" className="block text-xs text-muted">
+              Presentación personalizada
+            </label>
+            <input
+              id="prod-pres-other"
+              type="text"
+              value={otherPresentation}
+              onChange={(event) => setOtherPresentation(event.target.value)}
+              placeholder="Ej. 220 g · Unidad · Set x3"
+              className="input-precise mt-1"
+            />
+          </div>
+        )}
       </div>
 
       <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4 space-y-3">

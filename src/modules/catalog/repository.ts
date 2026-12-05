@@ -23,6 +23,7 @@ import {
 export interface CreateProductPersistenceData {
   readonly sku: string;
   readonly name: string;
+  readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
   readonly productTypeCode: string | null;
@@ -42,6 +43,7 @@ export interface CreateProductPersistenceData {
 export interface UpdateProductPersistenceData {
   readonly sku: string;
   readonly name: string;
+  readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
   readonly productTypeCode: string | null;
@@ -99,6 +101,7 @@ export function mapProductRowToRecord(row: ProductRow): ProductRecord {
     id: row.id,
     sku: row.sku,
     name: row.name,
+    brand: row.brand,
     description: row.description,
     categoryCode: row.categoryCode,
     productTypeCode: row.productTypeCode,
@@ -151,6 +154,7 @@ function applyInMemoryFilter(
       if (searchTerm) {
         const haystack = [
           item.name,
+          item.brand ?? '',
           item.sku,
           item.categoryCode,
           item.productTypeCode ?? '',
@@ -224,6 +228,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         .values({
           sku: data.sku,
           name: data.name,
+          brand: data.brand,
           description: data.description,
           categoryCode: data.categoryCode,
           productTypeCode: data.productTypeCode,
@@ -269,6 +274,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
       .set({
         sku: data.sku,
         name: data.name,
+        brand: data.brand,
         description: data.description,
         categoryCode: data.categoryCode,
         productTypeCode: data.productTypeCode,
@@ -432,6 +438,7 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       id: crypto.randomUUID(),
       sku: data.sku,
       name: data.name,
+      brand: data.brand,
       description: data.description,
       categoryCode: data.categoryCode,
       productTypeCode: data.productTypeCode,
@@ -483,6 +490,7 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       ...existing,
       sku: data.sku,
       name: data.name,
+      brand: data.brand,
       description: data.description,
       categoryCode: data.categoryCode,
       productTypeCode: data.productTypeCode,

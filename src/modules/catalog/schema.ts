@@ -18,6 +18,7 @@ export const products = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     sku: text('sku').notNull().unique(),
     name: text('name').notNull(),
+    brand: text('brand'),
     description: text('description'),
     categoryCode: text('category_code').notNull(),
     productTypeCode: text('product_type_code'),
@@ -42,6 +43,7 @@ export const products = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('idx_products_brand').on(table.brand),
     index('idx_products_category_code').on(table.categoryCode),
     index('idx_products_product_type_code').on(table.productTypeCode),
     index('idx_products_status_published').on(table.status, table.published),

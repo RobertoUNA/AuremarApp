@@ -37,6 +37,7 @@ export interface ProductRecord {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
   readonly productTypeCode: string | null;
@@ -60,6 +61,7 @@ export interface ProductRecord {
 export interface CreateProductInput {
   readonly sku: string;
   readonly name: string;
+  readonly brand?: string | null;
   readonly description?: string | null;
   readonly categoryCode: string;
   readonly productTypeCode?: string | null;
@@ -80,6 +82,7 @@ export interface UpdateProductInput {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly brand?: string | null;
   readonly description?: string | null;
   readonly categoryCode: string;
   readonly productTypeCode?: string | null;
