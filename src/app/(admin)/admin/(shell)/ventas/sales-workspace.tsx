@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { Drawer } from '@/components/ui/drawer';
 import type { SaleAdminDto, SalesSummaryDto } from '../../sales-dto';
 import { SaleFormDrawer, type SellableProductOption } from './sale-form-drawer';
 
@@ -22,6 +23,7 @@ export function SalesWorkspace({
   const [search, setSearch] = useState('');
   const [channelFilter, setChannelFilter] = useState('ALL');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailSale, setDetailSale] = useState<SaleAdminDto | null>(null);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -177,7 +179,11 @@ export function SalesWorkspace({
             </thead>
             <tbody className="divide-y divide-border">
               {filtered.map((sale) => (
-                <tr key={sale.id} className="hover:bg-canvas/70">
+                <tr
+                  key={sale.id}
+                  onClick={() => setDetailSale(sale)}
+                  className="cursor-pointer hover:bg-admin-bg/70 transition-colors"
+                >
                   <td className="px-4 py-3.5">
                     <div className="tabular-nums font-semibold text-ink">
                       {sale.saleDateFormatted}
@@ -241,6 +247,101 @@ export function SalesWorkspace({
         products={sellableProducts}
         exchangeSellRate={exchangeSellRate}
       />
+
+      <Drawer
+        open={detailSale !== null}
+        onClose={() => setDetailSale(null)}
+        size="lg"
+        title={detailSale?.customerName ? `Venta · ${detailSale.customerName}` : 'Detalle de venta'}
+        subtitle={
+          detailSale ? `${detailSale.saleDateFormatted} · ${detailSale.channelLabel}` : undefined
+        }
+      >
+        {detailSale && (
+          <div className="space-y-5">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Total cobrado ({detailSale.currency})
+                </p>
+                <p className="tabular-nums mt-1 text-xl font-semibold text-ink">
+                  {detailSale.totalGrossOriginalFormatted}
+                </p>
+                {detailSale.currency === 'USD' && (
+                  <p className="tabular-nums mt-0.5 text-xs text-muted">
+                    {detailSale.totalGrossCrcFormatted} (TC ₡{detailSale.exchangeRateUsed})
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Desglose IVA 13%
+                </p>
+                <p className="tabular-nums mt-1 text-sm font-semibold text-ink">
+                  Neto: {detailSale.subtotalNetOriginalFormatted}
+                </p>
+                <p className="tabular-nums mt-0.5 text-xs text-muted">
+                  IVA: {detailSale.vatOriginalFormatted}
+                </p>
+              </div>
+
+              <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Pago y canal
+                </p>
+                <p className="mt-1 text-sm font-semibold text-ink">
+                  {detailSale.paymentMethodLabel}
+                </p>
+                <p className="tabular-nums mt-0.5 text-xs text-muted">
+                  {detailSale.paymentReference
+                    ? `Ref: ${detailSale.paymentReference}`
+                    : detailSale.channelLabel}
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-[var(--card-radius)] border border-border">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-admin-bg uppercase tracking-wider text-muted">
+                    <th className="px-3.5 py-2.5 font-semibold">Producto</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Cant.</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Precio unit.</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {detailSale.items.map((item) => (
+                    <tr key={item.id}>
+                      <td className="px-3.5 py-2.5">
+                        <p className="font-semibold text-ink">{item.productName}</p>
+                        <p className="tabular-nums text-[11px] text-muted">{item.productSku}</p>
+                      </td>
+                      <td className="tabular-nums px-3.5 py-2.5 text-right font-medium text-ink">
+                        {item.quantity}
+                      </td>
+                      <td className="tabular-nums px-3.5 py-2.5 text-right text-ink">
+                        {item.unitPriceGrossFormatted}
+                      </td>
+                      <td className="tabular-nums px-3.5 py-2.5 text-right font-semibold text-ink">
+                        {item.lineGrossFormatted}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {detailSale.notes && (
+              <div className="rounded-[var(--input-radius)] border border-border bg-admin-bg px-3.5 py-2.5 text-xs">
+                <p className="font-semibold text-muted">Notas</p>
+                <p className="mt-1 text-ink">{detailSale.notes}</p>
+              </div>
+            )}
+          </div>
+        )}
+      </Drawer>
     </section>
   );
 }

@@ -14,6 +14,7 @@ import {
   DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
+  ProductInUseError,
   ProductNotFoundError,
   TaxonomyNotFoundError,
   type CatalogTaxonomyRecord,
@@ -256,6 +257,21 @@ export class CatalogService {
     }
 
     return updated;
+  }
+
+  async deleteProduct(id: string): Promise<void> {
+    const existing = await this.repository.findById(id);
+    if (!existing) {
+      throw new ProductNotFoundError(id);
+    }
+    try {
+      await this.repository.delete(id);
+    } catch (error) {
+      if (error instanceof ProductInUseError) {
+        throw new ProductInUseError(existing.name);
+      }
+      throw error;
+    }
   }
 
   async listTaxonomies(

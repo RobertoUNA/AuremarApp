@@ -130,6 +130,17 @@ export class ProductNotFoundError extends Error {
   }
 }
 
+export class ProductInUseError extends Error {
+  constructor(productName?: string) {
+    super(
+      productName
+        ? `No se puede eliminar "${productName}" porque tiene compras, ventas o movimientos de inventario registrados. Puedes archivarlo desde Editar.`
+        : 'No se puede eliminar este producto porque tiene compras, ventas o movimientos de inventario registrados. Puedes archivarlo desde Editar.',
+    );
+    this.name = 'ProductInUseError';
+  }
+}
+
 export class DuplicateTaxonomyCodeError extends Error {
   constructor(groupKey: TaxonomyGroupKey, code: string) {
     const groupName =

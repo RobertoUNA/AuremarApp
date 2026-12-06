@@ -13,6 +13,7 @@ import {
   DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
+  ProductInUseError,
   type CatalogTaxonomyRecord,
   type ListProductsFilter,
   type ProductRecord,
@@ -86,6 +87,7 @@ export interface CatalogRepository {
     initialMovement?: InitialStockMovementData,
   ): Promise<ProductRecord>;
   update(id: string, data: UpdateProductPersistenceData): Promise<ProductRecord | null>;
+  delete(id: string): Promise<boolean>;
 
   listTaxonomies(
     groupKey?: TaxonomyGroupKey,
@@ -311,6 +313,22 @@ export class DrizzleCatalogRepository implements CatalogRepository {
       .returning();
 
     return updated ? mapProductRowToRecord(updated) : null;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    try {
+      const deleted = await this.database
+        .delete(products)
+        .where(eq(products.id, id))
+        .returning({ id: products.id });
+      return deleted.length > 0;
+    } catch (error) {
+      const cause = (error as { code?: string; cause?: { code?: string } } | null);
+      if (cause?.code === '23503' || cause?.cause?.code === '23503') {
+        throw new ProductInUseError();
+      }
+      throw error;
+    }
   }
 
   async listTaxonomies(
@@ -541,6 +559,17 @@ export class InMemoryCatalogRepository implements CatalogRepository {
 
     this.store.products.set(id, updated);
     return updated;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const existing = this.store.products.get(id);
+    if (!existing) return false;
+    const hasMovements = this.store.movements.some((m) => m.productId === id);
+    if (hasMovements) {
+      throw new ProductInUseError(existing.name);
+    }
+    this.store.products.delete(id);
+    return true;
   }
 
   async listTaxonomies(

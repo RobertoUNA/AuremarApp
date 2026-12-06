@@ -4,6 +4,7 @@ import {
   createInMemoryCatalogStore,
   DuplicateBarcodeError,
   InMemoryCatalogRepository,
+  ProductInUseError,
 } from '@/modules/catalog';
 
 const baseProduct = {
@@ -107,5 +108,15 @@ describe('Feature: Código de barras en producto', () => {
       barcode: '7501031311309',
     });
     expect(updated.sku).toBe(created.sku);
+  });
+
+  it('Given un producto sin movimientos, When lo elimino, Then se borra; si tiene movimientos, lanza ProductInUseError', async () => {
+    const service = setup();
+    const libre = await service.createProduct({ ...baseProduct, name: 'Borrador libre', initialStock: 0 });
+    await service.deleteProduct(libre.id);
+    expect(await service.getProductById(libre.id)).toBeNull();
+
+    const conStock = await service.createProduct({ ...baseProduct, name: 'Con stock', initialStock: 3 });
+    await expect(service.deleteProduct(conStock.id)).rejects.toBeInstanceOf(ProductInUseError);
   });
 });

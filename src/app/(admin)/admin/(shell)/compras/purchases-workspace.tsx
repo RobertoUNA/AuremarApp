@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { Drawer } from '@/components/ui/drawer';
 import type { PurchaseAdminDto, PurchasesSummaryDto } from '../../purchases-dto';
 import {
   PurchaseFormDrawer,
@@ -23,6 +24,7 @@ export function PurchasesWorkspace({
 }: PurchasesWorkspaceProps) {
   const [search, setSearch] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailPurchase, setDetailPurchase] = useState<PurchaseAdminDto | null>(null);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -153,7 +155,11 @@ export function PurchasesWorkspace({
             </thead>
             <tbody className="divide-y divide-border">
               {filtered.map((purchase) => (
-                <tr key={purchase.id} className="hover:bg-canvas/70">
+                <tr
+                  key={purchase.id}
+                  onClick={() => setDetailPurchase(purchase)}
+                  className="cursor-pointer hover:bg-admin-bg/70 transition-colors"
+                >
                   <td className="px-4 py-3.5">
                     <div className="tabular-nums font-semibold text-ink">
                       {purchase.purchaseDateFormatted}
@@ -219,6 +225,101 @@ export function PurchasesWorkspace({
         products={products}
         exchangeSellRate={exchangeSellRate}
       />
+
+      <Drawer
+        open={detailPurchase !== null}
+        onClose={() => setDetailPurchase(null)}
+        size="lg"
+        title={
+          detailPurchase?.sourceDocumentRef
+            ? `Compra · ${detailPurchase.sourceDocumentRef}`
+            : 'Detalle de compra'
+        }
+        subtitle={detailPurchase ? detailPurchase.purchaseDateFormatted : undefined}
+      >
+        {detailPurchase && (
+          <div className="space-y-5">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Total pagado ({detailPurchase.currency})
+                </p>
+                <p className="tabular-nums mt-1 text-xl font-semibold text-ink">
+                  {detailPurchase.totalPaidOriginalFormatted}
+                </p>
+                {detailPurchase.currency === 'USD' && (
+                  <p className="tabular-nums mt-0.5 text-xs text-muted">
+                    {detailPurchase.totalPaidCrcFormatted} (TC ₡{detailPurchase.exchangeRateUsed})
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Unidades
+                </p>
+                <p className="tabular-nums mt-1 text-xl font-semibold text-ink">
+                  {detailPurchase.totalUnits}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {detailPurchase.items.length} línea(s) de inventario
+                </p>
+              </div>
+
+              <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Impuesto informativo
+                </p>
+                <p className="mt-1 text-sm font-semibold text-ink">
+                  {detailPurchase.taxInformativeLabel || 'Sin impuesto informado'}
+                </p>
+                <p className="tabular-nums mt-0.5 text-xs text-muted">
+                  Ref: {detailPurchase.sourceDocumentRef || 'Sin comprobante'}
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-[var(--card-radius)] border border-border">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-admin-bg uppercase tracking-wider text-muted">
+                    <th className="px-3.5 py-2.5 font-semibold">Producto</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Cant.</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Costo unit.</th>
+                    <th className="px-3.5 py-2.5 text-right font-semibold">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {detailPurchase.items.map((item) => (
+                    <tr key={item.id}>
+                      <td className="px-3.5 py-2.5">
+                        <p className="font-semibold text-ink">{item.productName}</p>
+                        <p className="tabular-nums text-[11px] text-muted">{item.productSku}</p>
+                      </td>
+                      <td className="tabular-nums px-3.5 py-2.5 text-right font-medium text-ink">
+                        {item.quantity}
+                      </td>
+                      <td className="tabular-nums px-3.5 py-2.5 text-right text-ink">
+                        {item.finalUnitCostOriginalFormatted}
+                      </td>
+                      <td className="tabular-nums px-3.5 py-2.5 text-right font-semibold text-ink">
+                        {item.lineTotalOriginalFormatted}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {detailPurchase.notes && (
+              <div className="rounded-[var(--input-radius)] border border-border bg-admin-bg px-3.5 py-2.5 text-xs">
+                <p className="font-semibold text-muted">Notas</p>
+                <p className="mt-1 text-ink">{detailPurchase.notes}</p>
+              </div>
+            )}
+          </div>
+        )}
+      </Drawer>
     </section>
   );
 }

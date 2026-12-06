@@ -9,6 +9,8 @@ import {
   DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
+  ProductInUseError,
+  ProductNotFoundError,
   TaxonomyNotFoundError,
 } from '@/modules/catalog';
 import {
@@ -67,6 +69,8 @@ function formatActionError(error: unknown, fallback: string): string {
     error instanceof DuplicateSkuError ||
     error instanceof DuplicateBarcodeError ||
     error instanceof DuplicateTaxonomyCodeError ||
+    error instanceof ProductInUseError ||
+    error instanceof ProductNotFoundError ||
     error instanceof TaxonomyNotFoundError ||
     error instanceof InsufficientStockError ||
     error instanceof NoStockChangeError
@@ -166,6 +170,27 @@ export async function saveProductAction(
     return {
       ok: false,
       error: formatActionError(error, 'No fue posible guardar el producto.'),
+    };
+  }
+}
+
+export async function deleteProductAction(productId: string): Promise<FormActionResult> {
+  await requireAdminSession();
+
+  const parsed = z.string().uuid('Producto inválido.').safeParse(productId);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Producto inválido.' };
+  }
+
+  try {
+    const catalogService = createCatalogService();
+    await catalogService.deleteProduct(parsed.data);
+    revalidatePath('/admin', 'layout');
+    return { ok: true, error: null, completedAt: Date.now() };
+  } catch (error) {
+    return {
+      ok: false,
+      error: formatActionError(error, 'No fue posible eliminar el producto.'),
     };
   }
 }

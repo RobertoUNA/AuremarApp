@@ -15,8 +15,13 @@ import {
   type CurrencyCode,
 } from '@/core/money';
 import type { PriceInputMode, ProductStatus } from '@/modules/catalog/types';
+import type { ManualAdjustmentMode } from '@/modules/inventory/types';
 import { BrandField } from './brand-field';
-import { saveProductAction, type FormActionResult } from './catalog-actions';
+import {
+  adjustProductStockAction,
+  saveProductAction,
+  type FormActionResult,
+} from './catalog-actions';
 import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
 
 interface ProductFormDrawerProps {
@@ -425,6 +430,214 @@ function ProductFormInner({
   );
 }
 
+function ProductStockTab({
+  product,
+  onClose,
+}: {
+  readonly product: ProductAdminDto;
+  readonly onClose: () => void;
+}) {
+  const [state, formAction, isPending] = useActionState(adjustProductStockAction, initialState);
+  const [mode, setMode] = useState<ManualAdjustmentMode>('recount_adjustment');
+  const [quantityInput, setQuantityInput] = useState<string>(String(product.stockQuantity));
+
+  useEffect(() => {
+    if (state.ok && state.completedAt) {
+      onClose();
+    }
+  }, [state.ok, state.completedAt, onClose]);
+
+  const projectedStock = useMemo(() => {
+    const qty = Number.parseInt(quantityInput, 10);
+    if (!Number.isFinite(qty)) return null;
+
+    switch (mode) {
+      case 'manual_in':
+        return product.stockQuantity + qty;
+      case 'sample_gift':
+      case 'shrinkage':
+        return product.stockQuantity - qty;
+      case 'recount_adjustment':
+        return qty;
+    }
+  }, [mode, quantityInput, product.stockQuantity]);
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <input type="hidden" name="productId" value={product.id} />
+
+      <div className="flex items-center justify-between gap-3 rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+        <div>
+          <p className="text-sm font-semibold text-ink">{product.name}</p>
+          <p className="tabular-nums text-xs text-muted">
+            SKU {product.sku} · Alerta mínima: {product.minStockAlert}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-muted">Stock actual</p>
+          <p className="tabular-nums text-2xl font-semibold text-ink">{product.stockQuantity}</p>
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="edit-adj-mode" className="block text-xs font-semibold text-muted">
+          Tipo de movimiento
+        </label>
+        <div className="mt-1">
+          <CustomSelect
+            id="edit-adj-mode"
+            name="mode"
+            value={mode}
+            onChange={(val) => {
+              const nextMode = val as ManualAdjustmentMode;
+              setMode(nextMode);
+              setQuantityInput(
+                nextMode === 'recount_adjustment' ? String(product.stockQuantity) : '1',
+              );
+            }}
+            options={[
+              { value: 'recount_adjustment', label: 'Conteo físico exacto' },
+              { value: 'manual_in', label: 'Entrada manual (+)' },
+              { value: 'sample_gift', label: 'Muestra / Regalo / Cortesía (-)' },
+              { value: 'shrinkage', label: 'Merma / Daño / Pérdida (-)' },
+            ]}
+            ariaLabel="Tipo de movimiento"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="edit-adj-qty" className="block text-xs font-semibold text-muted">
+            {mode === 'recount_adjustment' ? 'Cantidad contada real' : 'Cantidad de unidades'}
+          </label>
+          <input
+            id="edit-adj-qty"
+            name="quantity"
+            type="number"
+            min={mode === 'recount_adjustment' ? 0 : 1}
+            step={1}
+            required
+            value={quantityInput}
+            onChange={(event) => setQuantityInput(event.target.value)}
+            className="input-precise tabular-nums mt-1"
+          />
+        </div>
+
+        <div className="rounded-[var(--input-radius)] border border-border bg-admin-bg px-3 py-2">
+          <p className="text-xs text-muted">Saldo resultante</p>
+          <p
+            className={`tabular-nums mt-1 text-base font-semibold ${
+              projectedStock !== null && projectedStock < 0 ? 'text-danger-fg' : 'text-ink'
+            }`}
+          >
+            {product.stockQuantity} → {projectedStock !== null ? projectedStock : '—'}
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="edit-adj-reason" className="block text-xs font-semibold text-muted">
+          Motivo del ajuste
+        </label>
+        <input
+          id="edit-adj-reason"
+          name="reason"
+          type="text"
+          required
+          minLength={3}
+          placeholder="Ej. Conteo físico mensual o envío de muestra"
+          className="input-precise mt-1"
+        />
+      </div>
+
+      {state.error && (
+        <div
+          role="alert"
+          className="rounded-[var(--input-radius)] border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger-fg"
+        >
+          {state.error}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+        <button type="button" onClick={onClose} className="btn-island btn-island-soft">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={isPending || (projectedStock !== null && projectedStock < 0)}
+          className="btn-island btn-island-primary disabled:opacity-60"
+        >
+          {isPending ? 'Aplicando...' : 'Registrar cambio de stock'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ProductModalContent({
+  product,
+  exchangeSellRate,
+  collections,
+  productTypes,
+  brands,
+  onClose,
+}: {
+  readonly product: ProductAdminDto | null;
+  readonly exchangeSellRate: string;
+  readonly collections: readonly CatalogTaxonomyDto[];
+  readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
+  readonly onClose: () => void;
+}) {
+  const [activeTab, setActiveTab] = useState<'details' | 'stock'>('details');
+
+  return (
+    <div className="space-y-4">
+      {product && (
+        <div role="tablist" aria-label="Sección de edición" className="flex items-center gap-2 border-b border-border pb-3">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'details'}
+            onClick={() => setActiveTab('details')}
+            className={`btn-island px-3.5 py-1.5 text-xs ${
+              activeTab === 'details' ? 'btn-island-primary' : 'btn-island-soft'
+            }`}
+          >
+            Datos del producto
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'stock'}
+            onClick={() => setActiveTab('stock')}
+            className={`btn-island px-3.5 py-1.5 text-xs ${
+              activeTab === 'stock' ? 'btn-island-primary' : 'btn-island-soft'
+            }`}
+          >
+            Cambiar stock ({product.stockQuantity})
+          </button>
+        </div>
+      )}
+
+      {activeTab === 'stock' && product ? (
+        <ProductStockTab product={product} onClose={onClose} />
+      ) : (
+        <ProductFormInner
+          product={product}
+          exchangeSellRate={exchangeSellRate}
+          collections={collections}
+          productTypes={productTypes}
+          brands={brands}
+          onClose={onClose}
+        />
+      )}
+    </div>
+  );
+}
+
 export function ProductFormDrawer({
   open,
   onClose,
@@ -445,7 +658,7 @@ export function ProductFormDrawer({
           : 'Registra un SKU de producto terminado para inventario y ventas'
       }
     >
-      <ProductFormInner
+      <ProductModalContent
         key={product?.id ?? 'new-product'}
         product={product}
         exchangeSellRate={exchangeSellRate}

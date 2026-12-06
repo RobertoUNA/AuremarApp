@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { Drawer } from '@/components/ui/drawer';
 import type { InventorySummary } from '@/modules/inventory/types';
+import { deleteProductAction } from './catalog-actions';
 import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
+import { ProductDetailModal } from './product-detail-modal';
 import { ProductFormDrawer } from './product-form-drawer';
-import { StockAdjustmentDrawer } from './stock-adjustment-drawer';
 
 interface CatalogInventoryWorkspaceProps {
   readonly products: readonly ProductAdminDto[];
@@ -38,9 +41,30 @@ export function CatalogInventoryWorkspace({
   const [productTypeFilter, setProductTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
+  const router = useRouter();
   const [isProductDrawerOpen, setIsProductDrawerOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductAdminDto | null>(null);
-  const [stockDrawerProduct, setStockDrawerProduct] = useState<ProductAdminDto | null>(null);
+  const [detailProduct, setDetailProduct] = useState<ProductAdminDto | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<ProductAdminDto | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function confirmDeleteProduct() {
+    if (!deletingProduct) return;
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      const result = await deleteProductAction(deletingProduct.id);
+      if (!result.ok) {
+        setDeleteError(result.error ?? 'No fue posible eliminar el producto.');
+        return;
+      }
+      setDeletingProduct(null);
+      router.refresh();
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
 
   const productTypeLabelByCode = useMemo(
     () => new Map(productTypes.map((t) => [t.code, t.label])),
@@ -289,7 +313,11 @@ export function CatalogInventoryWorkspace({
                   productTypeLabelByCode.get(product.productTypeCode) ?? product.productTypeCode;
 
                 return (
-                  <tr key={product.id} className="hover:bg-canvas/70">
+                  <tr
+                    key={product.id}
+                    onClick={() => setDetailProduct(product)}
+                    className="cursor-pointer hover:bg-admin-bg/70 transition-colors"
+                  >
                     <td className="px-4 py-3.5">
                       <div className="font-semibold text-ink">{product.name}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -346,21 +374,27 @@ export function CatalogInventoryWorkspace({
                       )}
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
+                    <td
+                      className="px-4 py-3.5 text-right"
+                      onClick={(event) => event.stopPropagation()}
+                    >
                       <div className="inline-flex flex-wrap justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setStockDrawerProduct(product)}
-                          className="btn-island btn-island-soft px-3 py-1.5 text-xs"
-                        >
-                          Ajustar stock
-                        </button>
                         <button
                           type="button"
                           onClick={() => openEditProductDrawer(product)}
                           className="btn-island btn-island-soft px-3 py-1.5 text-xs"
                         >
                           Editar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleteError(null);
+                            setDeletingProduct(product);
+                          }}
+                          className="btn-island btn-island-soft px-3 py-1.5 text-xs text-danger-fg"
+                        >
+                          Eliminar
                         </button>
                       </div>
                     </td>
@@ -382,11 +416,74 @@ export function CatalogInventoryWorkspace({
         brands={brands}
       />
 
-      <StockAdjustmentDrawer
-        open={stockDrawerProduct !== null}
-        onClose={() => setStockDrawerProduct(null)}
-        product={stockDrawerProduct}
+      <ProductDetailModal
+        product={detailProduct}
+        typeLabel={
+          detailProduct
+            ? (productTypeLabelByCode.get(detailProduct.productTypeCode) ??
+              detailProduct.productTypeCode)
+            : undefined
+        }
+        onClose={() => setDetailProduct(null)}
+        onEdit={(product) => openEditProductDrawer(product)}
       />
+
+      <Drawer
+        open={deletingProduct !== null}
+        onClose={() => {
+          if (!deleteBusy) {
+            setDeletingProduct(null);
+            setDeleteError(null);
+          }
+        }}
+        size="md"
+        title="Eliminar producto"
+        subtitle={deletingProduct ? `${deletingProduct.name} · ${deletingProduct.sku}` : undefined}
+      >
+        {deletingProduct && (
+          <div className="space-y-4">
+            <p className="text-sm text-ink">
+              ¿Seguro que deseas eliminar <strong>{deletingProduct.name}</strong> del catálogo? Esta
+              acción no se puede deshacer.
+            </p>
+            <p className="text-xs text-muted">
+              Si el producto ya tiene compras, ventas o movimientos registrados, el sistema lo
+              protegerá y podrás archivarlo desde Editar.
+            </p>
+
+            {deleteError && (
+              <div
+                role="alert"
+                className="rounded-[var(--input-radius)] border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger-fg"
+              >
+                {deleteError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => {
+                  setDeletingProduct(null);
+                  setDeleteError(null);
+                }}
+                className="btn-island btn-island-soft"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => void confirmDeleteProduct()}
+                className="btn-island btn-island-primary disabled:opacity-60"
+              >
+                {deleteBusy ? 'Eliminando...' : 'Sí, eliminar'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Drawer>
     </section>
   );
 }
