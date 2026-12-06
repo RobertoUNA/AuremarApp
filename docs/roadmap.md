@@ -59,6 +59,7 @@ Este plan ordena la construcción incremental de **AuremarApp** asegurando costo
 - [ ] **Ingesta Automática de Compras (`modules/ingestion`):**
   - [x] Importador por lotes de **Excel/CSV** (plantilla oficial y libros con múltiples hojas de factura, staging con revisión, alerta de precio, bloqueo de duplicados, destinos `inventario`/`personal`/`gasto_operativo`, SKU automático con barcode y confirmación atómica).
   - [ ] Importador de **XML de Factura Electrónica Hacienda CR (v4.3 / v4.4)** hacia el mismo staging.
-  - [ ] Lectura asistida / OCR para recibos físicos o facturas internacionales y conciliación física con escaneo de código de barras (v2/v3).
+  - [x] **Conciliación física v2 (`modules/receiving`):** conteo por compra individual o lote de facturas en `/admin/conciliacion` con escáner de cámara móvil (`BarcodeDetector`), entrada manual/USB, detección de faltantes/sobrantes y cierre atómico con ajustes de stock auditados.
+  - [ ] Lectura asistida / OCR para recibos físicos o facturas internacionales (v3).
 - [ ] **Empaquetado Base Multi-PyME:**
   - Extraer plantilla limpia (*starter kit*) donde un nuevo emprendimiento pueda iniciar en minutos cambiando `src/brand/` y activando módulos opcionales (como `modules/suppliers` o `modules/appointments`).
