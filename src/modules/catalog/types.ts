@@ -4,7 +4,7 @@ export type ProductStatus = 'active' | 'draft' | 'archived';
 
 export type PriceInputMode = 'gross_vat_included' | 'net_plus_vat';
 
-export type TaxonomyGroupKey = 'collection' | 'product_type';
+export type TaxonomyGroupKey = 'collection' | 'product_type' | 'brand';
 
 export interface CatalogTaxonomyRecord {
   readonly id: string;
@@ -37,6 +37,7 @@ export interface ProductRecord {
   readonly id: string;
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string | null;
   readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
@@ -59,8 +60,9 @@ export interface ProductRecord {
 }
 
 export interface CreateProductInput {
-  readonly sku: string;
+  readonly sku?: string | null;
   readonly name: string;
+  readonly barcode?: string | null;
   readonly brand?: string | null;
   readonly description?: string | null;
   readonly categoryCode: string;
@@ -80,8 +82,9 @@ export interface CreateProductInput {
 
 export interface UpdateProductInput {
   readonly id: string;
-  readonly sku: string;
+  readonly sku?: string | null;
   readonly name: string;
+  readonly barcode?: string | null;
   readonly brand?: string | null;
   readonly description?: string | null;
   readonly categoryCode: string;
@@ -106,6 +109,13 @@ export interface ListProductsFilter {
   readonly inStockOnly?: boolean;
 }
 
+export class DuplicateBarcodeError extends Error {
+  constructor(barcode: string) {
+    super(`Ya existe un producto registrado con el código de barras "${barcode}".`);
+    this.name = 'DuplicateBarcodeError';
+  }
+}
+
 export class DuplicateSkuError extends Error {
   constructor(sku: string) {
     super(`Ya existe un producto registrado con el SKU "${sku}".`);
@@ -120,9 +130,21 @@ export class ProductNotFoundError extends Error {
   }
 }
 
+export class ProductInUseError extends Error {
+  constructor(productName?: string) {
+    super(
+      productName
+        ? `No se puede eliminar "${productName}" porque tiene compras, ventas o movimientos de inventario registrados. Puedes archivarlo desde Editar.`
+        : 'No se puede eliminar este producto porque tiene compras, ventas o movimientos de inventario registrados. Puedes archivarlo desde Editar.',
+    );
+    this.name = 'ProductInUseError';
+  }
+}
+
 export class DuplicateTaxonomyCodeError extends Error {
   constructor(groupKey: TaxonomyGroupKey, code: string) {
-    const groupName = groupKey === 'collection' ? 'línea' : 'tipo de producto';
+    const groupName =
+      groupKey === 'collection' ? 'línea' : groupKey === 'brand' ? 'marca' : 'tipo de producto';
     super(`Ya existe un registro de ${groupName} con el código "${code}".`);
     this.name = 'DuplicateTaxonomyCodeError';
   }

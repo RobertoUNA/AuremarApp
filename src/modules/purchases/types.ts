@@ -60,6 +60,13 @@ export interface PurchasesSummary {
   readonly totalInvestedCrcMinor: MinorUnits;
 }
 
+export class DuplicateInvoiceError extends Error {
+  constructor(invoiceRef: string) {
+    super(`La factura "${invoiceRef}" ya fue registrada.`);
+    this.name = 'DuplicateInvoiceError';
+  }
+}
+
 export class PurchaseProductNotFoundError extends Error {
   constructor(productId: string) {
     super(`El producto seleccionado en la compra no existe (${productId}).`);

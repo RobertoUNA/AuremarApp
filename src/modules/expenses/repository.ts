@@ -1,11 +1,11 @@
 import { and, desc, gte, lte } from 'drizzle-orm';
 import { db, type DatabaseClient } from '@/core/db/client';
 import type { CurrencyCode, MinorUnits } from '@/core/money';
-import type { PaymentMethod } from '@/modules/sales/types';
 import { expenses, type ExpenseRow } from './schema';
 import type {
   ExpenseCategory,
   ExpenseDateRangeFilter,
+  ExpensePaymentMethod,
   ExpenseRecord,
   ExpensesSummary,
 } from './types';
@@ -18,7 +18,7 @@ export interface CreateExpensePersistenceData {
   readonly exchangeRateUsed: string;
   readonly amountOriginalMinor: MinorUnits;
   readonly amountCrcMinor: MinorUnits;
-  readonly paymentMethod: PaymentMethod;
+  readonly paymentMethod: ExpensePaymentMethod;
   readonly receiptRef: string | null;
   readonly notes: string | null;
   readonly createdByUserId: string | null;
@@ -40,7 +40,7 @@ function mapExpenseRow(row: ExpenseRow): ExpenseRecord {
     exchangeRateUsed: row.exchangeRateUsed,
     amountOriginalMinor: row.amountOriginalMinor,
     amountCrcMinor: row.amountCrcMinor,
-    paymentMethod: row.paymentMethod as PaymentMethod,
+    paymentMethod: row.paymentMethod as ExpensePaymentMethod,
     receiptRef: row.receiptRef,
     notes: row.notes,
     createdByUserId: row.createdByUserId,
@@ -54,6 +54,7 @@ function buildExpensesSummary(records: readonly ExpenseRecord[]): ExpensesSummar
     shipping: 0n,
     marketing: 0n,
     platform: 0n,
+    royalties: 0n,
     other: 0n,
   };
 

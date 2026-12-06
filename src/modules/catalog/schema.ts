@@ -18,6 +18,7 @@ export const products = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     sku: text('sku').notNull().unique(),
     name: text('name').notNull(),
+    barcode: text('barcode'),
     brand: text('brand'),
     description: text('description'),
     categoryCode: text('category_code').notNull(),
@@ -43,6 +44,9 @@ export const products = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('uq_products_barcode')
+      .on(table.barcode)
+      .where(sql`${table.barcode} is not null`),
     index('idx_products_brand').on(table.brand),
     index('idx_products_category_code').on(table.categoryCode),
     index('idx_products_product_type_code').on(table.productTypeCode),

@@ -36,6 +36,27 @@
       "when": 1796479243346,
       "tag": "0004_jittery_mac_gargan",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796490549572,
+      "tag": "0005_cool_killer_shrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796507168135,
+      "tag": "0006_massive_purifiers",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796507207065,
+      "tag": "0007_spooky_starbolt",
+      "breakpoints": true
     }
   ]
 }

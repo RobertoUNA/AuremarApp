@@ -2,10 +2,10 @@ import { brandConfig } from '@/brand/config';
 import { convertMoney, formatMoney, type CurrencyCode } from '@/core/money';
 import type {
   ExpenseCategory,
+  ExpensePaymentMethod,
   ExpenseRecord,
   ExpensesSummary,
 } from '@/modules/expenses/types';
-import type { PaymentMethod } from '@/modules/sales/types';
 
 export interface ExpenseAdminDto {
   readonly id: string;
@@ -33,10 +33,12 @@ const categoryLabels: Record<ExpenseCategory, string> = {
   shipping: 'Envíos / Mensajería',
   marketing: 'Pauta / Marketing',
   platform: 'Plataforma / Herramientas',
+  royalties: 'Regalías',
   other: 'Otros gastos',
 };
 
-const paymentLabels: Record<PaymentMethod, string> = {
+const paymentLabels: Record<ExpensePaymentMethod, string> = {
+  other: 'Otro',
   sinpe_movil: 'SINPE Móvil',
   bank_transfer: 'Transferencia',
   cash: 'Efectivo',

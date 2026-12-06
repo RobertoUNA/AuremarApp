@@ -30,6 +30,7 @@ export default async function AdminCatalogInventoryPage() {
       exchangeSellRate={rateResult.snapshot.sellRate}
       collections={taxonomies.collections}
       productTypes={taxonomies.productTypes}
+      brands={taxonomies.brands}
     />
   );
 }

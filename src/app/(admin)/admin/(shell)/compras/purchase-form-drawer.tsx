@@ -360,6 +360,7 @@ export function PurchaseFormDrawer({
     <Drawer
       open={open}
       onClose={onClose}
+      size="xl"
       title="Registrar compra"
       subtitle="Foco en costo final pagado; incrementa existencias y recalcula el costo promedio."
     >

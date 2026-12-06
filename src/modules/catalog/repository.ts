@@ -10,8 +10,10 @@ import {
   type ProductRow,
 } from './schema';
 import {
+  DuplicateBarcodeError,
   DuplicateSkuError,
   DuplicateTaxonomyCodeError,
+  ProductInUseError,
   type CatalogTaxonomyRecord,
   type ListProductsFilter,
   type ProductRecord,
@@ -23,6 +25,7 @@ import {
 export interface CreateProductPersistenceData {
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string | null;
   readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
@@ -43,6 +46,7 @@ export interface CreateProductPersistenceData {
 export interface UpdateProductPersistenceData {
   readonly sku: string;
   readonly name: string;
+  readonly barcode: string | null;
   readonly brand: string | null;
   readonly description: string | null;
   readonly categoryCode: string;
@@ -77,11 +81,13 @@ export interface CatalogRepository {
   list(filter?: ListProductsFilter): Promise<ProductRecord[]>;
   findById(id: string): Promise<ProductRecord | null>;
   findBySku(sku: string): Promise<ProductRecord | null>;
+  findByBarcode(barcode: string): Promise<ProductRecord | null>;
   create(
     data: CreateProductPersistenceData,
     initialMovement?: InitialStockMovementData,
   ): Promise<ProductRecord>;
   update(id: string, data: UpdateProductPersistenceData): Promise<ProductRecord | null>;
+  delete(id: string): Promise<boolean>;
 
   listTaxonomies(
     groupKey?: TaxonomyGroupKey,
@@ -101,6 +107,7 @@ export function mapProductRowToRecord(row: ProductRow): ProductRecord {
     id: row.id,
     sku: row.sku,
     name: row.name,
+    barcode: row.barcode,
     brand: row.brand,
     description: row.description,
     categoryCode: row.categoryCode,
@@ -156,6 +163,7 @@ function applyInMemoryFilter(
           item.name,
           item.brand ?? '',
           item.sku,
+          item.barcode ?? '',
           item.categoryCode,
           item.productTypeCode ?? '',
           item.presentation ?? '',
@@ -218,6 +226,15 @@ export class DrizzleCatalogRepository implements CatalogRepository {
     return row ? mapProductRowToRecord(row) : null;
   }
 
+  async findByBarcode(barcode: string): Promise<ProductRecord | null> {
+    const [row] = await this.database
+      .select()
+      .from(products)
+      .where(eq(products.barcode, barcode.trim()))
+      .limit(1);
+    return row ? mapProductRowToRecord(row) : null;
+  }
+
   async create(
     data: CreateProductPersistenceData,
     initialMovement?: InitialStockMovementData,
@@ -228,6 +245,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
         .values({
           sku: data.sku,
           name: data.name,
+          barcode: data.barcode,
           brand: data.brand,
           description: data.description,
           categoryCode: data.categoryCode,
@@ -274,6 +292,7 @@ export class DrizzleCatalogRepository implements CatalogRepository {
       .set({
         sku: data.sku,
         name: data.name,
+        barcode: data.barcode,
         brand: data.brand,
         description: data.description,
         categoryCode: data.categoryCode,
@@ -294,6 +313,22 @@ export class DrizzleCatalogRepository implements CatalogRepository {
       .returning();
 
     return updated ? mapProductRowToRecord(updated) : null;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    try {
+      const deleted = await this.database
+        .delete(products)
+        .where(eq(products.id, id))
+        .returning({ id: products.id });
+      return deleted.length > 0;
+    } catch (error) {
+      const cause = (error as { code?: string; cause?: { code?: string } } | null);
+      if (cause?.code === '23503' || cause?.cause?.code === '23503') {
+        throw new ProductInUseError();
+      }
+      throw error;
+    }
   }
 
   async listTaxonomies(
@@ -425,6 +460,16 @@ export class InMemoryCatalogRepository implements CatalogRepository {
     return null;
   }
 
+  async findByBarcode(barcode: string): Promise<ProductRecord | null> {
+    const normalized = barcode.trim();
+    for (const item of this.store.products.values()) {
+      if (item.barcode === normalized) {
+        return item;
+      }
+    }
+    return null;
+  }
+
   async create(
     data: CreateProductPersistenceData,
     initialMovement?: InitialStockMovementData,
@@ -432,12 +477,16 @@ export class InMemoryCatalogRepository implements CatalogRepository {
     if (await this.findBySku(data.sku)) {
       throw new DuplicateSkuError(data.sku);
     }
+    if (data.barcode && (await this.findByBarcode(data.barcode))) {
+      throw new DuplicateBarcodeError(data.barcode);
+    }
 
     const now = new Date();
     const record: ProductRecord = {
       id: crypto.randomUUID(),
       sku: data.sku,
       name: data.name,
+      barcode: data.barcode,
       brand: data.brand,
       description: data.description,
       categoryCode: data.categoryCode,
@@ -490,6 +539,7 @@ export class InMemoryCatalogRepository implements CatalogRepository {
       ...existing,
       sku: data.sku,
       name: data.name,
+      barcode: data.barcode,
       brand: data.brand,
       description: data.description,
       categoryCode: data.categoryCode,
@@ -509,6 +559,17 @@ export class InMemoryCatalogRepository implements CatalogRepository {
 
     this.store.products.set(id, updated);
     return updated;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const existing = this.store.products.get(id);
+    if (!existing) return false;
+    const hasMovements = this.store.movements.some((m) => m.productId === id);
+    if (hasMovements) {
+      throw new ProductInUseError(existing.name);
+    }
+    this.store.products.delete(id);
+    return true;
   }
 
   async listTaxonomies(

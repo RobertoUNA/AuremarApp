@@ -443,6 +443,7 @@ export function SaleFormDrawer({
     <Drawer
       open={open}
       onClose={onClose}
+      size="xl"
       title="Registrar venta"
       subtitle="Descuenta existencias automáticamente y congela tipo de cambio e IVA 13%."
     >

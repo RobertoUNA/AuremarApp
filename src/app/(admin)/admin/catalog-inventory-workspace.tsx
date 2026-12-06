@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { Drawer } from '@/components/ui/drawer';
 import type { InventorySummary } from '@/modules/inventory/types';
+import { deleteProductAction } from './catalog-actions';
 import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
+import { ProductDetailModal } from './product-detail-modal';
 import { ProductFormDrawer } from './product-form-drawer';
-import { StockAdjustmentDrawer } from './stock-adjustment-drawer';
 
 interface CatalogInventoryWorkspaceProps {
   readonly products: readonly ProductAdminDto[];
@@ -14,15 +17,10 @@ interface CatalogInventoryWorkspaceProps {
   readonly exchangeSellRate: string;
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 type StatusFilter = 'all' | 'low_or_out' | 'active' | 'draft' | 'published';
-
-const stockBadgeMap = {
-  in_stock: { label: 'En stock', className: 'badge-success' },
-  low_stock: { label: 'Stock bajo', className: 'badge-warning' },
-  out_of_stock: { label: 'Agotado', className: 'badge-danger' },
-} as const;
 
 export function CatalogInventoryWorkspace({
   products,
@@ -30,15 +28,37 @@ export function CatalogInventoryWorkspace({
   exchangeSellRate,
   collections,
   productTypes,
+  brands,
 }: CatalogInventoryWorkspaceProps) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [productTypeFilter, setProductTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
+  const router = useRouter();
   const [isProductDrawerOpen, setIsProductDrawerOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductAdminDto | null>(null);
-  const [stockDrawerProduct, setStockDrawerProduct] = useState<ProductAdminDto | null>(null);
+  const [detailProduct, setDetailProduct] = useState<ProductAdminDto | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<ProductAdminDto | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function confirmDeleteProduct() {
+    if (!deletingProduct) return;
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      const result = await deleteProductAction(deletingProduct.id);
+      if (!result.ok) {
+        setDeleteError(result.error ?? 'No fue posible eliminar el producto.');
+        return;
+      }
+      setDeletingProduct(null);
+      router.refresh();
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
 
   const productTypeLabelByCode = useMemo(
     () => new Map(productTypes.map((t) => [t.code, t.label])),
@@ -276,18 +296,21 @@ export function CatalogInventoryWorkspace({
                 <th className="px-4 py-3 font-semibold">SKU</th>
                 <th className="px-4 py-3 font-semibold">Clasificación</th>
                 <th className="px-4 py-3 font-semibold">Existencias</th>
-                <th className="px-4 py-3 text-right font-semibold">Precio (IVA 13% inc.)</th>
+                <th className="px-4 py-3 text-right font-semibold">Precio (CRC)</th>
                 <th className="px-4 py-3 text-right font-semibold">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {filteredProducts.map((product) => {
-                const badge = stockBadgeMap[product.stockStatus];
                 const typeLabel =
                   productTypeLabelByCode.get(product.productTypeCode) ?? product.productTypeCode;
 
                 return (
-                  <tr key={product.id} className="hover:bg-canvas/70">
+                  <tr
+                    key={product.id}
+                    onClick={() => setDetailProduct(product)}
+                    className="cursor-pointer hover:bg-admin-bg/70 transition-colors"
+                  >
                     <td className="px-4 py-3.5">
                       <div className="font-semibold text-ink">{product.name}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -306,7 +329,12 @@ export function CatalogInventoryWorkspace({
                     </td>
 
                     <td className="tabular-nums px-4 py-3.5 text-xs font-medium text-ink">
-                      {product.sku}
+                      <div>{product.sku}</div>
+                      {product.barcode && (
+                        <div className="mt-0.5 text-[11px] font-normal text-muted">
+                          {product.barcode}
+                        </div>
+                      )}
                     </td>
 
                     <td className="px-4 py-3.5 text-xs">
@@ -315,45 +343,60 @@ export function CatalogInventoryWorkspace({
                     </td>
 
                     <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="tabular-nums font-semibold text-ink">
-                          {product.stockQuantity}
-                        </span>
-                        <span className={`badge-semantic ${badge.className}`}>
-                          {badge.label}
-                        </span>
-                      </div>
+                      <span className="tabular-nums font-semibold text-ink">
+                        {product.stockQuantity}
+                      </span>
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="tabular-nums font-semibold text-ink">
-                        {product.priceGrossFormatted}
-                      </div>
-                      <div className="tabular-nums mt-0.5 text-xs text-muted">
-                        {product.referenceAltGrossFormatted} · Neto {product.priceNetFormatted}
-                      </div>
-                      {product.avgUnitCostCrcFormatted && (
-                        <div className="tabular-nums mt-0.5 text-[11px] text-muted">
-                          Costo prom. {product.avgUnitCostCrcFormatted}
-                        </div>
-                      )}
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                      <span className="tabular-nums font-semibold text-ink">
+                        {product.currency === 'CRC'
+                          ? product.priceGrossFormatted
+                          : product.referenceAltGrossFormatted}
+                      </span>
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="inline-flex flex-wrap justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setStockDrawerProduct(product)}
-                          className="btn-island btn-island-soft px-3 py-1.5 text-xs"
-                        >
-                          Ajustar stock
-                        </button>
+                    <td
+                      className="px-4 py-3.5 text-right whitespace-nowrap"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <div className="inline-flex flex-nowrap items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => openEditProductDrawer(product)}
-                          className="btn-island btn-island-soft px-3 py-1.5 text-xs"
+                          className="btn-island btn-island-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-primary transition-colors hover:border-primary/40 hover:bg-primary/10"
                         >
-                          Editar
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          >
+                            <path d="M11.5 2.5a1.5 1.5 0 0 1 2.12 2.12L5.5 12.74l-3 .76.76-3 8.24-8Z" />
+                          </svg>
+                          <span>Editar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleteError(null);
+                            setDeletingProduct(product);
+                          }}
+                          className="btn-island btn-island-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted transition-colors hover:border-danger-border hover:bg-danger-bg hover:text-danger-fg"
+                        >
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          >
+                            <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4.5 4.5l.6 8.2a1.2 1.2 0 0 0 1.2 1.1h3.4a1.2 1.2 0 0 0 1.2-1.1l.6-8.2" />
+                          </svg>
+                          <span>Eliminar</span>
                         </button>
                       </div>
                     </td>
@@ -372,13 +415,106 @@ export function CatalogInventoryWorkspace({
         exchangeSellRate={exchangeSellRate}
         collections={collections}
         productTypes={productTypes}
+        brands={brands}
       />
 
-      <StockAdjustmentDrawer
-        open={stockDrawerProduct !== null}
-        onClose={() => setStockDrawerProduct(null)}
-        product={stockDrawerProduct}
+      <ProductDetailModal
+        product={detailProduct}
+        typeLabel={
+          detailProduct
+            ? (productTypeLabelByCode.get(detailProduct.productTypeCode) ??
+              detailProduct.productTypeCode)
+            : undefined
+        }
+        onClose={() => setDetailProduct(null)}
+        onEdit={(product) => openEditProductDrawer(product)}
       />
+
+      <Drawer
+        open={deletingProduct !== null}
+        onClose={() => {
+          if (!deleteBusy) {
+            setDeletingProduct(null);
+            setDeleteError(null);
+          }
+        }}
+        size="md"
+        title="Eliminar producto"
+        subtitle={deletingProduct ? `${deletingProduct.name} · ${deletingProduct.sku}` : undefined}
+      >
+        {deletingProduct && (
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-[var(--card-radius)] border border-danger-border bg-danger-bg px-4 py-3.5 text-danger-fg">
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="mt-0.5 h-5 w-5 shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M10 2.5 18 16.5H2L10 2.5Z" />
+                <path d="M10 8v3.5M10 14.2h.01" strokeLinecap="round" />
+              </svg>
+              <div className="text-xs space-y-1">
+                <p className="font-semibold text-sm">Acción irreversible</p>
+                <p>
+                  Se eliminará permanentemente <strong>{deletingProduct.name}</strong> (SKU{' '}
+                  <span className="font-mono">{deletingProduct.sku}</span> ·{' '}
+                  {deletingProduct.stockQuantity} uds. en stock).
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-muted">
+              Si este producto ya tiene compras, ventas o movimientos registrados, el sistema lo
+              protegerá automáticamente y podrás cambiar su estado a <strong>Archivado</strong>{' '}
+              desde Editar.
+            </p>
+
+            {deleteError && (
+              <div
+                role="alert"
+                className="rounded-[var(--input-radius)] border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger-fg"
+              >
+                {deleteError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => {
+                  setDeletingProduct(null);
+                  setDeleteError(null);
+                }}
+                className="btn-island btn-island-soft"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => void confirmDeleteProduct()}
+                className="btn-island inline-flex items-center gap-1.5 border border-danger-border bg-danger-bg px-4 py-2 text-xs font-semibold text-danger-fg transition-colors hover:bg-danger-fg hover:text-surface disabled:opacity-60"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                >
+                  <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4.5 4.5l.6 8.2a1.2 1.2 0 0 0 1.2 1.1h3.4a1.2 1.2 0 0 0 1.2-1.1l.6-8.2" />
+                </svg>
+                <span>{deleteBusy ? 'Eliminando...' : 'Sí, eliminar producto'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </Drawer>
     </section>
   );
 }

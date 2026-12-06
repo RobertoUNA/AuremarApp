@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { Drawer } from '@/components/ui/drawer';
 import type { ExpenseAdminDto, ExpensesSummaryDto } from '../../expenses-dto';
 import { ExpenseFormDrawer } from './expense-form-drawer';
 
@@ -19,6 +20,7 @@ export function ExpensesWorkspace({
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailExpense, setDetailExpense] = useState<ExpenseAdminDto | null>(null);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -104,6 +106,7 @@ export function ExpensesWorkspace({
             { value: 'shipping', label: 'Envíos / Mensajería' },
             { value: 'marketing', label: 'Pauta / Marketing' },
             { value: 'platform', label: 'Plataforma / Herramientas' },
+    { value: 'royalties', label: 'Regalías' },
             { value: 'other', label: 'Otros gastos' },
           ]}
           ariaLabel="Filtrar por categoría de gasto"
@@ -136,7 +139,11 @@ export function ExpensesWorkspace({
             </thead>
             <tbody className="divide-y divide-border">
               {filtered.map((exp) => (
-                <tr key={exp.id} className="hover:bg-canvas/70">
+                <tr
+                  key={exp.id}
+                  onClick={() => setDetailExpense(exp)}
+                  className="cursor-pointer hover:bg-admin-bg/70 transition-colors"
+                >
                   <td className="tabular-nums px-4 py-3.5 text-xs font-semibold text-ink">
                     {exp.expenseDateFormatted}
                   </td>
@@ -173,6 +180,69 @@ export function ExpensesWorkspace({
         onClose={() => setDrawerOpen(false)}
         exchangeSellRate={exchangeSellRate}
       />
+
+      <Drawer
+        open={detailExpense !== null}
+        onClose={() => setDetailExpense(null)}
+        size="md"
+        title="Detalle de gasto operativo"
+        subtitle={
+          detailExpense
+            ? `${detailExpense.expenseDateFormatted} · ${detailExpense.categoryLabel}`
+            : undefined
+        }
+      >
+        {detailExpense && (
+          <div className="space-y-4">
+            <div className="rounded-[var(--card-radius)] border border-border bg-admin-bg p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Monto ({detailExpense.currency})
+              </p>
+              <p className="tabular-nums mt-1 text-2xl font-semibold text-ink">
+                {detailExpense.amountOriginalFormatted}
+              </p>
+              {detailExpense.currency === 'USD' && (
+                <p className="tabular-nums mt-0.5 text-xs text-muted">
+                  {detailExpense.amountCrcFormatted} (TC ₡{detailExpense.exchangeRateUsed})
+                </p>
+              )}
+            </div>
+
+            <dl className="grid gap-3 rounded-[var(--card-radius)] border border-border bg-admin-bg p-4 text-xs sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <dt className="font-semibold text-muted">Descripción</dt>
+                <dd className="mt-0.5 text-sm font-medium text-ink">{detailExpense.description}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-muted">Categoría</dt>
+                <dd className="mt-0.5 text-ink">{detailExpense.categoryLabel}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-muted">Método de pago</dt>
+                <dd className="mt-0.5 text-ink">{detailExpense.paymentMethodLabel}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-muted">Comprobante / Referencia</dt>
+                <dd className="tabular-nums mt-0.5 text-ink">
+                  {detailExpense.receiptRef || 'Sin comprobante'}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-muted">Fecha</dt>
+                <dd className="tabular-nums mt-0.5 text-ink">
+                  {detailExpense.expenseDateFormatted}
+                </dd>
+              </div>
+              {detailExpense.notes && (
+                <div className="sm:col-span-2">
+                  <dt className="font-semibold text-muted">Notas</dt>
+                  <dd className="mt-0.5 text-ink">{detailExpense.notes}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+      </Drawer>
     </section>
   );
 }

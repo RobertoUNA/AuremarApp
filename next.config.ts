@@ -17,6 +17,12 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // Importación de facturas: la plantilla admite archivos de hasta 5 MB.
+      bodySizeLimit: '6mb',
+    },
+  },
   async headers() {
     return [
       {

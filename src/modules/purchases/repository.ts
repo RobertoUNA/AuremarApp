@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, type DatabaseClient } from '@/core/db/client';
 import { divideRoundHalfUp, type CurrencyCode, type MinorUnits } from '@/core/money';
 import {
@@ -9,6 +9,7 @@ import { products } from '@/modules/catalog/schema';
 import { inventoryMovements } from '@/modules/inventory/schema';
 import { purchaseItems, purchases } from './schema';
 import {
+  DuplicateInvoiceError,
   PurchaseProductNotFoundError,
   type PurchaseItemRecord,
   type PurchaseRecord,
@@ -44,6 +45,8 @@ export interface CreatePurchasePersistenceData {
 
 export interface PurchaseRepository {
   recordPurchase(data: CreatePurchasePersistenceData): Promise<PurchaseRecord>;
+  /** true si ya existe una compra con ese número de factura (sin distinguir mayúsculas ni espacios extremos). */
+  invoiceRefExists(ref: string): Promise<boolean>;
   listPurchases(limit?: number): Promise<PurchaseRecord[]>;
   getSummary(): Promise<PurchasesSummary>;
 }
@@ -69,10 +72,47 @@ export function calculateWeightedAverageCostCrc(params: {
   return divideRoundHalfUp(numerator, totalUnits);
 }
 
+export function normalizeInvoiceRef(ref: string): string {
+  return ref.trim().toUpperCase();
+}
+
+function isInvoiceRefViolation(error: unknown): boolean {
+  const candidates = [error, (error as { cause?: unknown } | null)?.cause];
+  return candidates.some((candidate) => {
+    const info = candidate as { code?: string; constraint_name?: string; constraint?: string } | null;
+    return (
+      info?.code === '23505' &&
+      (info.constraint_name ?? info.constraint ?? '') === 'uq_purchases_invoice_ref'
+    );
+  });
+}
+
 export class DrizzlePurchaseRepository implements PurchaseRepository {
   constructor(private readonly database: DatabaseClient = db) {}
 
+  async invoiceRefExists(ref: string): Promise<boolean> {
+    const rows = await this.database
+      .select({ id: purchases.id })
+      .from(purchases)
+      .where(sql`upper(btrim(${purchases.sourceDocumentRef})) = ${normalizeInvoiceRef(ref)}`)
+      .limit(1);
+    return rows.length > 0;
+  }
+
   async recordPurchase(data: CreatePurchasePersistenceData): Promise<PurchaseRecord> {
+    try {
+      return await this.recordPurchaseTransaction(data);
+    } catch (error) {
+      if (data.sourceDocumentRef && isInvoiceRefViolation(error)) {
+        throw new DuplicateInvoiceError(data.sourceDocumentRef);
+      }
+      throw error;
+    }
+  }
+
+  private async recordPurchaseTransaction(
+    data: CreatePurchasePersistenceData,
+  ): Promise<PurchaseRecord> {
     return this.database.transaction(async (tx) => {
       const [insertedPurchase] = await tx
         .insert(purchases)
@@ -291,7 +331,17 @@ export class InMemoryPurchaseRepository implements PurchaseRepository {
 
   constructor(private readonly store: InMemoryCatalogStore = createInMemoryCatalogStore()) {}
 
+  async invoiceRefExists(ref: string): Promise<boolean> {
+    const wanted = normalizeInvoiceRef(ref);
+    return this.records.some(
+      (record) => record.sourceDocumentRef !== null && normalizeInvoiceRef(record.sourceDocumentRef) === wanted,
+    );
+  }
+
   async recordPurchase(data: CreatePurchasePersistenceData): Promise<PurchaseRecord> {
+    if (data.sourceDocumentRef && (await this.invoiceRefExists(data.sourceDocumentRef))) {
+      throw new DuplicateInvoiceError(data.sourceDocumentRef);
+    }
     const now = new Date();
     const purchaseId = crypto.randomUUID();
     const persistedItems: PurchaseItemRecord[] = [];

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -9,9 +10,23 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { products } from '@/modules/catalog/schema';
+
+/** Catálogo simple de proveedores (sin pagos, saldos ni vencimientos). */
+export const suppliers = pgTable(
+  'suppliers',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: text('name').notNull(),
+    nameNormalized: text('name_normalized').notNull(),
+    active: boolean('active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('uq_suppliers_name_normalized').on(table.nameNormalized)],
+);
 
 export const purchases = pgTable(
   'purchases',
@@ -32,7 +47,13 @@ export const purchases = pgTable(
     createdByUserId: text('created_by_user_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('idx_purchases_purchase_date').on(table.purchaseDate)],
+  (table) => [
+    index('idx_purchases_purchase_date').on(table.purchaseDate),
+    // Una factura no puede registrarse dos veces (normalizada: trim + mayúsculas).
+    uniqueIndex('uq_purchases_invoice_ref')
+      .on(sql`upper(btrim(${table.sourceDocumentRef}))`)
+      .where(sql`${table.sourceDocumentRef} is not null`),
+  ],
 );
 
 export const purchaseItems = pgTable(
@@ -62,5 +83,6 @@ export const purchaseItems = pgTable(
 
 export type PurchaseRow = typeof purchases.$inferSelect;
 export type NewPurchaseRow = typeof purchases.$inferInsert;
+export type SupplierRow = typeof suppliers.$inferSelect;
 export type PurchaseItemRow = typeof purchaseItems.$inferSelect;
 export type NewPurchaseItemRow = typeof purchaseItems.$inferInsert;
