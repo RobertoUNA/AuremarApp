@@ -234,7 +234,7 @@ function InventoryDonutChart({
   const slices = mode === 'brand' ? byBrand : byLine;
   const activeSlice = slices.find((s) => s.key === hoveredKey) ?? null;
 
-  const radius = 58;
+  const radius = 62;
   const circumference = 2 * Math.PI * radius;
 
   const segments = slices.reduce<
@@ -294,33 +294,33 @@ function InventoryDonutChart({
           Sin productos con existencias y precio para graficar todavía.
         </div>
       ) : (
-        <div className="mt-5 grid flex-1 items-center gap-5 sm:grid-cols-[160px_1fr]">
-          <div className="relative mx-auto flex h-40 w-40 items-center justify-center">
+        <div className="mt-5 grid flex-1 items-center gap-5 sm:grid-cols-[160px_minmax(0,1fr)]">
+          <div className="relative mx-auto flex h-40 w-40 shrink-0 items-center justify-center">
             <svg
-              viewBox="0 0 150 150"
+              viewBox="0 0 156 156"
               role="img"
               aria-label={`Distribución del inventario ${mode === 'brand' ? 'por marca' : 'por línea'}`}
               className="h-full w-full -rotate-90"
             >
               <circle
-                cx="75"
-                cy="75"
+                cx="78"
+                cy="78"
                 r={radius}
                 fill="none"
                 stroke="var(--color-border)"
-                strokeWidth="18"
+                strokeWidth="14"
               />
               {segments.map(({ slice, color, dash, offset }) => {
                 const isActive = hoveredKey === slice.key;
                 return (
                   <circle
                     key={slice.key}
-                    cx="75"
-                    cy="75"
+                    cx="78"
+                    cy="78"
                     r={radius}
                     fill="none"
                     stroke={color}
-                    strokeWidth={isActive ? 22 : 18}
+                    strokeWidth={isActive ? 17 : 14}
                     strokeDasharray={`${Math.max(0, dash - 1.5)} ${circumference}`}
                     strokeDashoffset={offset}
                     opacity={hoveredKey === null || isActive ? 1 : 0.35}
@@ -331,11 +331,11 @@ function InventoryDonutChart({
                 );
               })}
             </svg>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
-              <span className="truncate max-w-[100px] text-[10px] font-semibold uppercase tracking-wider text-muted">
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+              <span className="w-full truncate text-[9.5px] font-semibold uppercase tracking-wider text-muted">
                 {activeSlice ? activeSlice.label : 'Valor total'}
               </span>
-              <span className="tabular-nums mt-0.5 text-sm font-semibold text-ink">
+              <span className="tabular-nums mt-0.5 text-xs font-semibold text-ink">
                 {activeSlice ? activeSlice.valueFormatted : totalValueFormatted}
               </span>
               {activeSlice && (
@@ -344,7 +344,7 @@ function InventoryDonutChart({
             </div>
           </div>
 
-          <ul className="space-y-2 text-xs">
+          <ul className="min-w-0 space-y-1.5 text-xs">
             {segments.slice(0, 6).map(({ slice, color }) => {
               const isActive = hoveredKey === slice.key;
               return (
@@ -352,7 +352,7 @@ function InventoryDonutChart({
                   key={slice.key}
                   onMouseEnter={() => setHoveredKey(slice.key)}
                   onMouseLeave={() => setHoveredKey(null)}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-[var(--input-radius)] px-2.5 py-1.5 transition-colors ${
+                  className={`flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[var(--input-radius)] px-2.5 py-2 transition-colors ${
                     isActive ? 'bg-admin-bg' : 'hover:bg-admin-bg/60'
                   }`}
                 >
@@ -361,16 +361,20 @@ function InventoryDonutChart({
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: color }}
                     />
-                    <span className="truncate font-medium text-ink">{slice.label}</span>
-                    {slice.secondaryLabel && (
-                      <span className="tabular-nums text-[11px] text-muted">
-                        ({slice.secondaryLabel})
-                      </span>
-                    )}
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-ink" title={slice.label}>
+                        {slice.label}
+                      </p>
+                      {slice.secondaryLabel && (
+                        <p className="tabular-nums whitespace-nowrap text-[11px] text-muted">
+                          {slice.secondaryLabel}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="shrink-0 text-right tabular-nums">
-                    <span className="font-semibold text-ink">{slice.valueFormatted}</span>
-                    <span className="ml-1.5 text-[11px] text-muted">{slice.percent}%</span>
+                  <div className="shrink-0 whitespace-nowrap text-right tabular-nums">
+                    <p className="font-semibold text-ink">{slice.valueFormatted}</p>
+                    <p className="text-[11px] text-muted">{slice.percent}%</p>
                   </div>
                 </li>
               );

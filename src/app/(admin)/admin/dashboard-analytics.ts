@@ -220,7 +220,7 @@ export function buildDashboardChartsData(params: {
       key: code,
       label: code,
       valueMinor: data.valueMinor,
-      secondaryLabel: `${data.units} uds.`,
+      secondaryLabel: data.units === 1 ? '1 ud.' : `${data.units} uds.`,
     })),
   );
 
@@ -229,7 +229,7 @@ export function buildDashboardChartsData(params: {
       key: brand,
       label: brand,
       valueMinor: data.valueMinor,
-      secondaryLabel: `${data.units} uds.`,
+      secondaryLabel: data.units === 1 ? '1 ud.' : `${data.units} uds.`,
     })),
   );
 
