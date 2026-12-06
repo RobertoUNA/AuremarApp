@@ -384,21 +384,21 @@ function ProductFormInner({
               <span>Visible en tienda</span>
             </label>
           </div>
-
-          <div>
-            <label htmlFor="prod-description" className="block text-xs font-semibold text-muted">
-              Descripción breve (opcional)
-            </label>
-            <textarea
-              id="prod-description"
-              name="description"
-              rows={2}
-              defaultValue={product?.description ?? ''}
-              placeholder="Notas olfativas, ingredientes clave o detalle..."
-              className="input-precise mt-1"
-            />
-          </div>
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="prod-description" className="block text-xs font-semibold text-muted">
+          Descripción breve (opcional)
+        </label>
+        <textarea
+          id="prod-description"
+          name="description"
+          rows={4}
+          defaultValue={product?.description ?? ''}
+          placeholder="Notas olfativas, ingredientes clave o detalle..."
+          className="input-precise mt-1 min-h-[100px] resize-y"
+        />
       </div>
 
       {state.error && (

@@ -22,12 +22,6 @@ interface CatalogInventoryWorkspaceProps {
 
 type StatusFilter = 'all' | 'low_or_out' | 'active' | 'draft' | 'published';
 
-const stockBadgeMap = {
-  in_stock: { label: 'En stock', className: 'badge-success' },
-  low_stock: { label: 'Stock bajo', className: 'badge-warning' },
-  out_of_stock: { label: 'Agotado', className: 'badge-danger' },
-} as const;
-
 export function CatalogInventoryWorkspace({
   products,
   summary,
@@ -308,7 +302,6 @@ export function CatalogInventoryWorkspace({
             </thead>
             <tbody className="divide-y divide-border">
               {filteredProducts.map((product) => {
-                const badge = stockBadgeMap[product.stockStatus];
                 const typeLabel =
                   productTypeLabelByCode.get(product.productTypeCode) ?? product.productTypeCode;
 
@@ -350,14 +343,9 @@ export function CatalogInventoryWorkspace({
                     </td>
 
                     <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="tabular-nums font-semibold text-ink">
-                          {product.stockQuantity}
-                        </span>
-                        <span className={`badge-semantic ${badge.className}`}>
-                          {badge.label}
-                        </span>
-                      </div>
+                      <span className="tabular-nums font-semibold text-ink">
+                        {product.stockQuantity}
+                      </span>
                     </td>
 
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">
