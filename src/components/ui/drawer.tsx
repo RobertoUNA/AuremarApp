@@ -15,8 +15,8 @@ interface DrawerProps {
 
 const SIZE_CLASSES: Record<ModalSize, string> = {
   md: 'max-w-lg',
-  lg: 'max-w-2xl',
-  xl: 'max-w-4xl',
+  lg: 'max-w-3xl',
+  xl: 'max-w-5xl',
 };
 
 /**
