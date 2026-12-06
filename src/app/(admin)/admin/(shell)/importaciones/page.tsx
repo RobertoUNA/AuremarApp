@@ -52,6 +52,7 @@ export default async function AdminImportsPage({ searchParams }: AdminImportsPag
       products={productOptions}
       collections={taxonomies.collections}
       productTypes={taxonomies.productTypes}
+      brands={taxonomies.brands}
     />
   );
 }

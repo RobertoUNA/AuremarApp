@@ -279,7 +279,7 @@ export default async function AdminDashboardPage({
             >
               Catálogo e Inventario
               <p className="mt-0.5 text-xs font-normal text-muted">
-                {taxonomies.collections.length} líneas · {taxonomies.productTypes.length} tipos
+                {taxonomies.collections.length} líneas · {taxonomies.productTypes.length} tipos · {taxonomies.brands.length} marcas
               </p>
             </Link>
             <Link

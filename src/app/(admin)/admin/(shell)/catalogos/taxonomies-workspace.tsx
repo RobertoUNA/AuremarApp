@@ -12,6 +12,7 @@ import type { CatalogTaxonomyDto } from '../../catalog-dto';
 interface TaxonomiesWorkspaceProps {
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 const initialState: FormActionResult = { ok: false, error: null };
@@ -158,6 +159,7 @@ function TaxonomyColumn({
 export function TaxonomiesWorkspace({
   collections,
   productTypes,
+  brands,
 }: TaxonomiesWorkspaceProps) {
   return (
     <div className="space-y-6">
@@ -166,7 +168,7 @@ export function TaxonomiesWorkspace({
           Catálogos y Clasificación
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Administra líneas de colección y categorías o tipos de producto para organizar tu catálogo sin tocar código.
+          Administra líneas de colección, categorías o tipos de producto y marcas para organizar tu catálogo sin tocar código.
         </p>
       </header>
 
@@ -187,6 +189,15 @@ export function TaxonomiesWorkspace({
           codePlaceholder="SERUM"
           labelPlaceholder="Sérum Facial / Corporal"
           items={productTypes}
+        />
+
+        <TaxonomyColumn
+          groupKey="brand"
+          title="Marcas"
+          subtitle="Marcas comerciales disponibles al crear productos o cargar facturas (ej. Vaseline, EOS, Fruit Fusion)."
+          codePlaceholder="FRUIT_FUSION"
+          labelPlaceholder="Fruit Fusion"
+          items={brands}
         />
       </div>
     </div>

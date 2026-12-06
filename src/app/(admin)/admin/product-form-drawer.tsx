@@ -15,6 +15,7 @@ import {
   type CurrencyCode,
 } from '@/core/money';
 import type { PriceInputMode, ProductStatus } from '@/modules/catalog/types';
+import { BrandField } from './brand-field';
 import { saveProductAction, type FormActionResult } from './catalog-actions';
 import type { CatalogTaxonomyDto, ProductAdminDto } from './catalog-dto';
 
@@ -25,6 +26,7 @@ interface ProductFormDrawerProps {
   readonly exchangeSellRate: string;
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 const initialState: FormActionResult = { ok: false, error: null };
@@ -34,12 +36,14 @@ function ProductFormInner({
   exchangeSellRate,
   collections,
   productTypes,
+  brands,
   onClose,
 }: {
   readonly product: ProductAdminDto | null;
   readonly exchangeSellRate: string;
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
   readonly onClose: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(saveProductAction, initialState);
@@ -49,6 +53,7 @@ function ProductFormInner({
   const [productTypeCode, setProductTypeCode] = useState<string>(
     product?.productTypeCode ?? '',
   );
+  const [brand, setBrand] = useState<string>(product?.brand ?? '');
   const [presentation, setPresentation] = useState<string>(product?.presentation ?? '');
 
   const [currency, setCurrency] = useState<CurrencyCode>(product?.currency ?? 'CRC');
@@ -215,19 +220,13 @@ function ProductFormInner({
         </div>
       </div>
 
-      <div>
-        <label htmlFor="prod-brand" className="block text-xs font-semibold text-muted">
-          Marca
-        </label>
-        <input
-          id="prod-brand"
-          name="brand"
-          type="text"
-          defaultValue={product?.brand ?? ''}
-          placeholder="Ej. Bath & Body Works, Sol de Janeiro, Auremar..."
-          className="input-precise mt-1"
-        />
-      </div>
+      <BrandField
+        id="prod-brand"
+        name="brand"
+        value={brand}
+        onChange={setBrand}
+        brands={brands}
+      />
 
       <div>
         <input type="hidden" name="presentation" value={presentation} />
@@ -433,6 +432,7 @@ export function ProductFormDrawer({
   exchangeSellRate,
   collections,
   productTypes,
+  brands,
 }: ProductFormDrawerProps) {
   return (
     <Drawer
@@ -451,6 +451,7 @@ export function ProductFormDrawer({
         exchangeSellRate={exchangeSellRate}
         collections={collections}
         productTypes={productTypes}
+        brands={brands}
         onClose={onClose}
       />
     </Drawer>

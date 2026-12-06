@@ -33,6 +33,7 @@ interface ImportInvoiceCardProps {
   readonly products: readonly ImportProductOptionDto[];
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 export function ImportInvoiceCard({
@@ -42,6 +43,7 @@ export function ImportInvoiceCard({
   products,
   collections,
   productTypes,
+  brands,
 }: ImportInvoiceCardProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -308,6 +310,7 @@ export function ImportInvoiceCard({
             products={products}
             collections={collections}
             productTypes={productTypes}
+            brands={brands}
           />
         ))}
       </div>

@@ -14,6 +14,7 @@ interface CatalogInventoryWorkspaceProps {
   readonly exchangeSellRate: string;
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 type StatusFilter = 'all' | 'low_or_out' | 'active' | 'draft' | 'published';
@@ -30,6 +31,7 @@ export function CatalogInventoryWorkspace({
   exchangeSellRate,
   collections,
   productTypes,
+  brands,
 }: CatalogInventoryWorkspaceProps) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
@@ -377,6 +379,7 @@ export function CatalogInventoryWorkspace({
         exchangeSellRate={exchangeSellRate}
         collections={collections}
         productTypes={productTypes}
+        brands={brands}
       />
 
       <StockAdjustmentDrawer

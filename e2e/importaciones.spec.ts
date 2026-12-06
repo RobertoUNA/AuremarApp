@@ -45,15 +45,18 @@ test.describe('Importación de facturas reales', () => {
     await expect(page.getByRole('heading', { level: 3, name: 'Factura 1' })).toBeVisible();
     await expect(page.getByText('Vaseline .25', { exact: true }).first()).toBeVisible();
 
-    // 2. Editar cabecera: proveedor y fecha.
+    // 2. Editar cabecera: número único (para no chocar si Factura 1 ya existe en local), proveedor y fecha.
+    const uniqueInvoice = `E2E-FAC-${Date.now()}`;
     await page.getByRole('button', { name: 'Editar cabecera' }).first().click();
     const headerForm = page
       .locator('form')
       .filter({ has: page.getByRole('button', { name: 'Guardar cabecera' }) });
+    await headerForm.locator('input[name="invoiceNumber"]').fill(uniqueInvoice);
     await headerForm.locator('input[name="supplierName"]').fill('Proveedor E2E');
     await headerForm.locator('input[name="invoiceDate"]').fill('2026-11-27');
     await headerForm.getByRole('button', { name: 'Guardar cabecera' }).click();
 
+    await expect(page.getByRole('heading', { level: 3, name: uniqueInvoice })).toBeVisible();
     await expect(page.getByText('Proveedor E2E')).toBeVisible();
     await page.getByRole('button', { name: 'Editar cabecera' }).first().click();
     const reopened = page
@@ -62,13 +65,19 @@ test.describe('Importación de facturas reales', () => {
     await expect(reopened.locator('input[name="invoiceDate"]')).toHaveValue('2026-11-27');
     await reopened.getByRole('button', { name: 'Cancelar' }).click();
 
-    // 2b. Completar borrador de producto nuevo con presentación en oz, guardar (pliega + feedback) y revertir línea.
+    // 2b. Completar borrador de producto nuevo con marca del catálogo y presentación en oz, guardar (pliega + feedback) y revertir línea.
     const firstLine = page
       .locator('article article')
       .filter({ hasText: 'Vaseline .25' })
       .first();
+    const openDraftBtn = firstLine.getByRole('button', { name: '+ Crear producto nuevo' });
+    if (await openDraftBtn.isVisible()) {
+      await openDraftBtn.click();
+    }
     await firstLine.getByRole('button', { name: 'Línea del producto nuevo' }).click();
     await page.getByRole('option').nth(1).click();
+    await firstLine.getByRole('button', { name: 'Marca (opcional)' }).click();
+    await page.getByRole('option', { name: 'Fruit Fusion' }).click();
     await firstLine.getByRole('button', { name: 'Unidad de presentación' }).click();
     await page.getByRole('option', { name: 'Onzas (oz)' }).click();
     await firstLine.getByLabel('Contenido en oz').fill('8');

@@ -24,6 +24,7 @@ interface IngestionWorkspaceProps {
   readonly products: readonly ImportProductOptionDto[];
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 const BATCH_STATUS_LABEL: Record<BatchStatus, string> = {
@@ -46,6 +47,7 @@ export function IngestionWorkspace({
   products,
   collections,
   productTypes,
+  brands,
 }: IngestionWorkspaceProps) {
   return (
     <section className="space-y-6">
@@ -69,7 +71,15 @@ export function IngestionWorkspace({
 
       <UploadPanel />
 
-      {activeBatch && <ActiveBatchPanel batch={activeBatch} products={products} collections={collections} productTypes={productTypes} />}
+      {activeBatch && (
+        <ActiveBatchPanel
+          batch={activeBatch}
+          products={products}
+          collections={collections}
+          productTypes={productTypes}
+          brands={brands}
+        />
+      )}
 
       <HistoryPanel history={history} activeBatchId={activeBatch?.id ?? null} />
     </section>
@@ -138,9 +148,16 @@ interface ActiveBatchPanelProps {
   readonly products: readonly ImportProductOptionDto[];
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
-function ActiveBatchPanel({ batch, products, collections, productTypes }: ActiveBatchPanelProps) {
+function ActiveBatchPanel({
+  batch,
+  products,
+  collections,
+  productTypes,
+  brands,
+}: ActiveBatchPanelProps) {
   const router = useRouter();
   const [busy, setBusy] = useState<'confirm' | 'discard' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -275,6 +292,7 @@ function ActiveBatchPanel({ batch, products, collections, productTypes }: Active
               products={products}
               collections={collections}
               productTypes={productTypes}
+              brands={brands}
             />
           ))
         )}

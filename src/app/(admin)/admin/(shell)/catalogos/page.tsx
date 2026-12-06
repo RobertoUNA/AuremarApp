@@ -10,6 +10,7 @@ export default async function AdminTaxonomiesPage() {
     <TaxonomiesWorkspace
       collections={taxonomies.collections}
       productTypes={taxonomies.productTypes}
+      brands={taxonomies.brands}
     />
   );
 }

@@ -12,6 +12,12 @@ export interface BrandProductType {
   readonly description: string;
 }
 
+export interface BrandCatalogBrand {
+  readonly code: string;
+  readonly label: string;
+  readonly description: string;
+}
+
 export interface BrandConfig {
   readonly name: string;
   readonly wordmark: string;
@@ -30,6 +36,7 @@ export interface BrandConfig {
   };
   readonly collections: readonly BrandCollection[];
   readonly defaultProductTypes: readonly BrandProductType[];
+  readonly defaultBrands: readonly BrandCatalogBrand[];
 }
 
 export const brandConfig: BrandConfig = {
@@ -95,6 +102,23 @@ export const brandConfig: BrandConfig = {
       code: 'ACCESORIO',
       label: 'Accesorio',
       description: 'Collares, anteojos y complementos unisex',
+    },
+  ],
+  defaultBrands: [
+    {
+      code: 'VASELINE',
+      label: 'Vaseline',
+      description: 'Cuidado labial y corporal',
+    },
+    {
+      code: 'EOS',
+      label: 'EOS',
+      description: 'Evolution of Smooth · bálsamos y cremas',
+    },
+    {
+      code: 'FRUIT_FUSION',
+      label: 'Fruit Fusion',
+      description: 'Fragancias y cuidado corporal',
     },
   ],
 } as const;

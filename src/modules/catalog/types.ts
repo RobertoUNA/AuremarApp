@@ -4,7 +4,7 @@ export type ProductStatus = 'active' | 'draft' | 'archived';
 
 export type PriceInputMode = 'gross_vat_included' | 'net_plus_vat';
 
-export type TaxonomyGroupKey = 'collection' | 'product_type';
+export type TaxonomyGroupKey = 'collection' | 'product_type' | 'brand';
 
 export interface CatalogTaxonomyRecord {
   readonly id: string;
@@ -132,7 +132,8 @@ export class ProductNotFoundError extends Error {
 
 export class DuplicateTaxonomyCodeError extends Error {
   constructor(groupKey: TaxonomyGroupKey, code: string) {
-    const groupName = groupKey === 'collection' ? 'línea' : 'tipo de producto';
+    const groupName =
+      groupKey === 'collection' ? 'línea' : groupKey === 'brand' ? 'marca' : 'tipo de producto';
     super(`Ya existe un registro de ${groupName} con el código "${code}".`);
     this.name = 'DuplicateTaxonomyCodeError';
   }

@@ -36,7 +36,7 @@ const taxonomyCodeSchema = z
   });
 
 const createTaxonomySchema = z.object({
-  groupKey: z.enum(['collection', 'product_type']),
+  groupKey: z.enum(['collection', 'product_type', 'brand']),
   code: taxonomyCodeSchema,
   label: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres.').max(64),
   description: z.string().trim().max(240).nullable().optional(),

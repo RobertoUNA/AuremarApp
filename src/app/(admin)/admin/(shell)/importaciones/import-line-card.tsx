@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CustomSelect } from '@/components/ui/custom-select';
 import { PresentationField } from '@/components/ui/presentation-field';
 import type { ExpenseCategory, ExpensePaymentMethod, LineDestination } from '@/modules/ingestion';
+import { BrandField } from '../../brand-field';
 import type { CatalogTaxonomyDto } from '../../catalog-dto';
 import type {
   ImportDraftDto,
@@ -55,6 +56,7 @@ interface ImportLineCardProps {
   readonly products: readonly ImportProductOptionDto[];
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
 }
 
 export function ImportLineCard({
@@ -64,6 +66,7 @@ export function ImportLineCard({
   products,
   collections,
   productTypes,
+  brands,
 }: ImportLineCardProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -418,6 +421,7 @@ export function ImportLineCard({
                   draft={line.draft}
                   collections={collections}
                   productTypes={productTypes}
+                  brands={brands}
                   onSaved={(msg) => setFeedback(msg)}
                 />
               ) : (
@@ -460,6 +464,7 @@ interface DraftEditorProps {
   readonly draft: ImportDraftDto;
   readonly collections: readonly CatalogTaxonomyDto[];
   readonly productTypes: readonly CatalogTaxonomyDto[];
+  readonly brands: readonly CatalogTaxonomyDto[];
   readonly onSaved: (message: string) => void;
 }
 
@@ -469,6 +474,7 @@ function DraftEditor({
   draft,
   collections,
   productTypes,
+  brands,
   onSaved,
 }: DraftEditorProps) {
   const router = useRouter();
@@ -610,16 +616,13 @@ function DraftEditor({
             />
           </div>
         </div>
-        <div>
-          <label className="block text-xs text-muted">Marca (opcional)</label>
-          <input
-            type="text"
-            value={brand}
-            onChange={(event) => setBrand(event.target.value)}
-            disabled={busy}
-            className="input-precise mt-1"
-          />
-        </div>
+        <BrandField
+          id={`draft-brand-${lineId}`}
+          value={brand}
+          onChange={setBrand}
+          brands={brands}
+          disabled={busy}
+        />
         <div>
           <label className="block text-xs text-muted">Precio de venta con IVA 13% (CRC)</label>
           <input

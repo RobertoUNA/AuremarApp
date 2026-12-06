@@ -16,7 +16,12 @@ import {
   InsufficientStockError,
   NoStockChangeError,
 } from '@/modules/inventory';
-import { toInventoryMovementDto, type InventoryMovementDto } from './catalog-dto';
+import {
+  toCatalogTaxonomyDto,
+  toInventoryMovementDto,
+  type CatalogTaxonomyDto,
+  type InventoryMovementDto,
+} from './catalog-dto';
 
 export interface FormActionResult {
   readonly ok: boolean;
@@ -51,7 +56,7 @@ const adjustStockFormSchema = z.object({
 });
 
 const createTaxonomyFormSchema = z.object({
-  groupKey: z.enum(['collection', 'product_type']),
+  groupKey: z.enum(['collection', 'product_type', 'brand']),
   code: z.string().trim().min(2, 'El código debe tener al menos 2 caracteres.'),
   label: z.string().trim().min(2, 'El nombre visible debe tener al menos 2 caracteres.'),
   description: z.string().trim().optional(),
@@ -262,4 +267,66 @@ export async function toggleTaxonomyAction(formData: FormData): Promise<void> {
   const catalogService = createCatalogService();
   await catalogService.toggleTaxonomyStatus(id, nextActive);
   revalidatePath('/admin', 'layout');
+}
+
+export interface CreateBrandActionResult {
+  readonly ok: boolean;
+  readonly error: string | null;
+  readonly brand?: CatalogTaxonomyDto;
+}
+
+function buildBrandCode(label: string): string {
+  const normalized = label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 32);
+  return normalized.length >= 2 ? normalized : `MARCA_${normalized || '01'}`;
+}
+
+/**
+ * Crea una marca en el catálogo maestro desde cualquier formulario (producto o importación)
+ * sin sacar al usuario de la pantalla actual. Si ya existe, la devuelve para seleccionarla.
+ */
+export async function createBrandAction(rawLabel: string): Promise<CreateBrandActionResult> {
+  await requireAdminSession();
+
+  const label = rawLabel.trim();
+  if (label.length < 2 || label.length > 64) {
+    return { ok: false, error: 'Ingresa un nombre de marca entre 2 y 64 caracteres.' };
+  }
+
+  const code = buildBrandCode(label);
+
+  try {
+    const catalogService = createCatalogService();
+    const existingList = await catalogService.listTaxonomies('brand', { activeOnly: false });
+    const existing = existingList.find(
+      (item) => item.code === code || item.label.toLowerCase() === label.toLowerCase(),
+    );
+    if (existing) {
+      if (!existing.active) {
+        const reactivated = await catalogService.toggleTaxonomyStatus(existing.id, true);
+        revalidatePath('/admin', 'layout');
+        return { ok: true, error: null, brand: toCatalogTaxonomyDto(reactivated) };
+      }
+      return { ok: true, error: null, brand: toCatalogTaxonomyDto(existing) };
+    }
+
+    const created = await catalogService.createTaxonomy({
+      groupKey: 'brand',
+      code,
+      label,
+      description: null,
+    });
+    revalidatePath('/admin', 'layout');
+    return { ok: true, error: null, brand: toCatalogTaxonomyDto(created) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: formatActionError(error, 'No fue posible agregar la marca al catálogo.'),
+    };
+  }
 }
