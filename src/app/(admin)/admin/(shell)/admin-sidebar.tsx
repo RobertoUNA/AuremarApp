@@ -80,6 +80,17 @@ const navItems = [
     ),
   },
   {
+    href: '/admin/conciliacion',
+    label: 'Conciliación física',
+    exact: false,
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+        <path d="M7 12h10" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/catalogos',
     label: 'Catálogos y Tipos',
     exact: false,
