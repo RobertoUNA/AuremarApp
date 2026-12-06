@@ -8,7 +8,10 @@ import {
   createExpenseService,
 } from '@/modules/expenses';
 import { createInventoryService, getStockHealthStatus } from '@/modules/inventory';
+import { createPurchaseService } from '@/modules/purchases';
 import { createSaleService } from '@/modules/sales';
+import { buildDashboardChartsData } from '../dashboard-analytics';
+import { DashboardCharts } from '../dashboard-charts';
 import { ExchangeRateCard } from '../exchange-rate-card';
 import { getSeededCatalogTaxonomies } from '../taxonomy-seed';
 
@@ -44,23 +47,47 @@ export default async function AdminDashboardPage({
   const exchangeRateService = createExchangeRateService();
   const catalogService = createCatalogService();
   const inventoryService = createInventoryService();
+  const purchaseService = createPurchaseService();
   const saleService = createSaleService();
   const expenseService = createExpenseService();
 
-  const [rateResult, products, inventorySummary, salesSummary, expensesSummary, taxonomies] =
-    await Promise.all([
-      exchangeRateService.getActiveRate(),
-      catalogService.listProducts(),
-      inventoryService.getSummary(),
-      saleService.getSummary({ from: range.from }),
-      expenseService.getSummary({ from: range.from }),
-      getSeededCatalogTaxonomies({ activeOnly: true }),
-    ]);
+  const [
+    rateResult,
+    products,
+    inventorySummary,
+    salesSummary,
+    expensesSummary,
+    taxonomies,
+    sales,
+    purchases,
+    expenses,
+  ] = await Promise.all([
+    exchangeRateService.getActiveRate(),
+    catalogService.listProducts(),
+    inventoryService.getSummary(),
+    saleService.getSummary({ from: range.from }),
+    expenseService.getSummary({ from: range.from }),
+    getSeededCatalogTaxonomies({ activeOnly: true }),
+    saleService.listSales(500),
+    purchaseService.listPurchases(500),
+    expenseService.listExpenses(500),
+  ]);
 
   const profit = calculatePeriodProfitSummary({
     sales: salesSummary,
     expenses: expensesSummary,
     referenceSellRate: rateResult.snapshot.sellRate,
+  });
+
+  const chartsData = buildDashboardChartsData({
+    products,
+    sales,
+    purchases,
+    expenses,
+    expensesSummary,
+    profit,
+    exchangeSellRate: rateResult.snapshot.sellRate,
+    from: range.from,
   });
 
   let inventoryValueCrcMinor = 0n;
@@ -214,6 +241,9 @@ export default async function AdminDashboardPage({
           </article>
         </div>
       </section>
+
+      {/* Gráficos ejecutivos interactivos */}
+      <DashboardCharts data={chartsData} />
 
       {/* Inventario y Alertas */}
       <section className="grid gap-6 lg:grid-cols-2">
